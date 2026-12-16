@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
-<title>HongVu AutoCut Studio Web</title>
+<title>HV Auto Cut</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;600;800;900&family=Dancing+Script:wght@700&family=Montserrat:wght@300;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js" defer></script>
@@ -97,7 +97,8 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
 /* ---------- điện thoại ---------- */
 @media (max-width: 820px) {
   body { font-size: 14px; }
-  #top { height: 46px; gap: 4px; padding: 0 6px; } #projName, .lbl, #selDur, .hide-m { display: none; } #selPlatform { max-width: 110px; }
+  #top { height: 46px; gap: 2px; padding: 0 6px; } #projName, .lbl, #selDur, .hide-m { display: none; } #selPlatform { max-width: 96px; min-width: 0; padding: 5px 6px; font-size: 13px; }
+  .brand { font-size: 13px; } #top .ib { padding: 6px 7px; } #top .btn { padding: 6px 10px; } #bExport { flex: none; }
   #dirbar { flex-wrap: wrap; padding: 6px 8px 2px; gap: 6px; } #dirbar select { flex: 1 1 40%; max-width: none; min-width: 0; font-size: 13px; } #prompt { flex: 1 1 100%; order: 3; min-height: 36px; }
   #bBuild { order: 4; flex: 1; } #bVariant { order: 5; }
   #hint { padding: 0 8px 4px; min-height: 0; }
@@ -107,17 +108,20 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
   #mobnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 58px; background: #121317; border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
   #mobnav button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 18px; color: var(--text2); }
   #mobnav button span { font-size: 11px; } #mobnav button.on { color: var(--accent); }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 58px; height: 62vh; z-index: 40; border: 1px solid var(--line2); border-radius: 16px 16px 0 0; transform: translateY(110%); transition: transform .25s; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
-  .sheet.open { transform: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 58px; height: 62vh; z-index: 40; border: 1px solid var(--line2); border-radius: 16px 16px 0 0; transform: translateY(calc(100% + 90px)); transition: transform .25s; visibility: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
+  .sheet.open { transform: none; visibility: visible; }
   .sheet-grip { display: block; width: 44px; height: 5px; border-radius: 3px; background: #444a55; margin: 8px auto 2px; flex: none; cursor: pointer; }
   #empty .steps { grid-template-columns: 1fr; } #empty .s { padding: 10px; }
   .toast { bottom: auto; top: 54px; }
 }
+
+.warnbox { background: #3a2f12; border: 1px solid var(--warn); color: #ffe2a3; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 10px; }
+.okbox { background: #173a28; border: 1px solid var(--good); color: #b8f0d0; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
 <header id="top">
-  <div class="brand">HongVu <b>AutoCut</b> <span>Web</span></div>
+  <div class="brand">HV <b>Auto Cut</b></div>
   <input id="projName" value="Dự án mới" spellcheck="false">
   <select id="selPlatform" title="Nền tảng"></select>
   <select id="selDur" title="Độ dài khi AI tự chọn đoạn nhạc"><option value="15">15 giây</option><option value="30" selected>30 giây</option><option value="45">45 giây</option><option value="60">60 giây</option><option value="0">Cả bài</option></select>
@@ -139,7 +143,7 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
     <div class="sheet-grip"></div>
     <div class="tabs" id="libTabs"><div class="tab sel" data-t="media">Ảnh & Video</div><div class="tab" data-t="music">Nhạc</div><div class="tab" data-t="text">Chữ</div></div>
     <div class="tb" id="tbMedia">
-      <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept="video/*,image/*,audio/*" hidden><b>＋ Thêm ảnh, video, nhạc</b><span>Kéo thả vào đây hoặc bấm để chọn</span></label>
+      <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept="video/*,image/*,audio/*,.heic,.heif,.mkv,.mov,.m4v,.3gp,.ts,.mts,.webm,.m4a,.flac,.opus,.ogg,.wav,.aac,.amr,.wma,.avif,.webp" hidden><b>＋ Thêm ảnh, video, nhạc</b><span>Kéo thả vào đây hoặc bấm để chọn</span></label>
       <div class="an hide" id="anBox"><div class="pb"><i id="anBar"></i></div><span id="anText"></span></div>
       <div class="grid" id="mediaGrid"></div>
     </div>
@@ -388,6 +392,18 @@ const RECIPES = [
   R('burst', 'Cắt dồn bùng nổ', { desc: 'Bốn cú cắt dồn rồi một đoạn giữ đứng hình', pattern: [1, 1, 1, 1, 4], trans: ['flash-zoom'], trProb: 0.25, trDur: 0.2, packs: [['hit-zoomout', 'hit-blur'], ['hit-zoom', 'hit-shake']], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['cat don', 'bung no', 'don dap'] }),
   R('slices', 'Lát cắt', { desc: 'Chuyển cảnh lát cắt, tách mượt, dồn hợp nhất', pattern: [1, 1, 2], trans: ['slice-zoom', 'split-smooth', 'merge-push', 'blinds'], trProb: 0.85, trDur: 0.3, packs: [['hit-zoom'], ['punch']], lut: 'clean', title: 'stroke-draw', kw: ['lat cat', 'tach muot'] }),
   R('neon', 'Neon đêm', { desc: 'Phát sáng neon, xoay zoom, màu lạnh', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open', 'light'], trProb: 0.7, trDur: 0.35, packs: [['glow', 'hit-zoom'], ['rgb-beat', 'zoom-bounce']], lut: 'cool', title: 'neon', kw: ['neon', 'den neon'] }),
+  // ---- bộ công thức pha trộn nâng cao ----
+  R('spinbeat', 'Xoay giật theo nhịp', { desc: 'Mỗi lần đổi ảnh xoay bật vào, nảy zoom theo phách, nháy nhẹ', pattern: [1, 1, 2], trans: ['zoom-spin', 'spin-left', 'spin-right'], trProb: 0.45, trDur: 0.25, packs: [['cut-spin', 'hit-zoom', 'hit-glow'], ['cut-spin', 'hit-shake', 'hit-blink'], ['cut-spin', 'heartbeat']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['xoay giat', 'xoay theo nhip', 'xoay'] }),
+  R('swingbeat', 'Lắc lư nhún nhảy', { desc: 'Ảnh lắc lư qua lại theo phách, nảy đôi như nhịp tim, nháy sáng nhẹ', pattern: [2, 1, 1], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-spin'], trProb: 0.4, trDur: 0.25, packs: [['swing', 'heartbeat'], ['swing', 'hit-glow', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac lu', 'nhun nhay', 'dung dua'] }),
+  R('orbitdream', 'Xoay trôi mộng mơ', { desc: 'Ảnh xoay trôi chậm, phát sáng nháy nhẹ theo nhạc, chuyển cảnh mềm', style: 'chill', pattern: [4], calm: 1, trans: ['dissolve', 'light-leak', 'blur-dissolve', 'zoom-blur'], trProb: 0.85, trDur: 0.6, packs: [['orbit', 'hit-glow'], ['pull-back', 'glow'], ['orbit', 'drift']], lut: 'soft', title: 'script', kw: ['mong mo', 'xoay troi', 'lang man'] }),
+  R('heart', 'Nhịp tim', { desc: 'Ảnh nảy đôi “thình thịch” mỗi phách, tối viền, chớp sáng ở nhát mạnh', pattern: [2], calm: 2, trans: ['flash', 'dip-black'], trProb: 0.3, trDur: 0.2, packs: [['heartbeat', 'hit-glow'], ['heartbeat', 'hit-flash']], lut: 'warm', gfx: ['vignette'], title: 'slide-up', kw: ['nhip tim', 'thinh thich'] }),
+  R('prism', 'Lăng kính', { desc: 'Viền màu lăng kính, tách màu và phóng mạnh theo nhát, chớp trắng', pattern: [1, 1, 2], trans: ['rgb-split', 'flash-zoom'], trProb: 0.45, trDur: 0.2, packs: [['chroma', 'hit-zoomout', 'hit-rgb'], ['chroma', 'hit-zoom', 'hit-glow'], ['chroma', 'hit-shake']], peak: ['hit-flash', 'hit-blink'], lut: 'cool', title: 'glitch', kw: ['lang kinh', 'prism', 'mau sac'] }),
+  R('pullback', 'Kéo lùi điện ảnh', { desc: 'Mỗi ảnh mở ra bằng cú kéo lùi mượt, trôi chậm, hạt phim, chữ sang', style: 'chill', pattern: [2, 4], calm: 1, trans: ['fade-slow', 'blur-dissolve', 'smooth-left'], trProb: 0.75, trDur: 0.55, packs: [['pull-back', 'grain'], ['pull-back', 'drift-diag']], lut: 'cinema', gfx: ['vignette', 'grain'], title: 'cinematic', kw: ['keo lui', 'dien anh cham'] }),
+  R('flashspin', 'Flash xoay', { desc: 'Cắt từng phách, xoay bật + chớp trắng ở mỗi lần đổi ảnh, xoay zoom chuyển cảnh', pattern: [1], calm: 2, trans: ['zoom-spin', 'flash'], trProb: 0.35, trDur: 0.2, packs: [['cut-spin', 'hit-flash'], ['cut-spin', 'hit-zoomout', 'hit-blink']], peak: ['hit-rgb'], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['flash xoay', 'xoay flash'] }),
+  R('diagdrift', 'Trôi chéo nháy nhẹ', { desc: 'Ảnh trôi chéo nhẹ nhàng, phát sáng nháy theo nhạc, chuyển cảnh lướt', style: 'chill', pattern: [2], calm: 2, trans: ['smooth-left', 'smooth-up', 'slide-left', 'light-leak'], trProb: 0.8, trDur: 0.45, packs: [['drift-diag', 'hit-glow'], ['drift-diag', 'glow']], order: 'alt', lut: 'warm', title: 'blur-in', kw: ['troi cheo', 'nhay nhe', 'troi nhe'] }),
+  R('bounce', 'Nảy dồn ba nhịp', { desc: 'Ba cú cắt dồn rồi giữ, nảy zoom + rung + phát sáng, viền màu nhẹ', pattern: [1, 1, 1, 2, 2], trans: ['whip-blur-up', 'zoom-blur'], trProb: 0.35, trDur: 0.22, packs: [['hit-zoom', 'hit-shake', 'chroma'], ['hit-zoomout', 'hit-glow'], ['heartbeat', 'hit-blink']], lut: 'vivid', title: 'word-pop', kw: ['nay don', 'ba nhip'] }),
+  R('cinebeat', 'Điện ảnh đập nhịp', { desc: 'Màu điện ảnh, kéo lùi mượt xen nháy tối sáng theo nhát mạnh, chuyển cảnh tối', pattern: [2, 1, 1], trans: ['dip-black', 'blur-dissolve'], trProb: 0.4, trDur: 0.3, packs: [['pull-back', 'hit-blink'], ['orbit', 'hit-glow'], ['cut-spin', 'hit-zoom']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh dap', 'cinematic beat'] }),
+  R('glowpop', 'Phát sáng bật nảy', { desc: 'Ảnh bừng sáng và nảy theo từng nhát nhạc, lắc nhẹ, rò sáng ấm', pattern: [1, 2], trans: ['light-leak', 'flash'], trProb: 0.5, trDur: 0.3, packs: [['glow', 'heartbeat', 'hit-glow'], ['swing', 'hit-glow', 'hit-zoom']], lut: 'warm', title: 'neon', kw: ['phat sang', 'bung sang', 'glow'] }),
 ];
 const BY = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
@@ -1188,6 +1204,8 @@ function build(music, shots, opts = {}) {
   let mix = null, recipeFor = null, secRecipe = null;
   if (recipe && opts.mixRecipes !== false) {
     mix = REC.partners(recipe, { avoid: opts.avoidRecipes || [], rand: rr });
+    // công thức do người dựng chọn (ô chọn hoặc ý tưởng) là chủ đạo; chỉ xen thêm một mẫu cùng chất ở điệp khúc lặp lại
+    if ((opts.recipe && opts.recipe !== 'auto') || dir.intent.recipe) mix = { calm: recipe, peak: recipe, alt: mix.alt && mix.alt.style === recipe.style ? mix.alt : (mix.peak.style === recipe.style ? mix.peak : recipe) };
     const peakN = {}; secRecipe = new Map();
     for (const sec of music.sections) {
       if (sec.end <= (opts.window ? opts.window.start : 0) - 1) continue;
@@ -1391,6 +1409,14 @@ const EFFECTS = {
   'hit-bw': '⚡ Chớp đen trắng theo nhát',
   'hit-negate': '⚡ Chớp âm bản',
   'hit-blink': '⚡ Nháy sáng tối theo nhát',
+  'cut-spin': '⚡ Xoay bật khi chuyển ảnh',
+  'heartbeat': '⚡ Nhịp tim (nảy đôi mỗi phách)',
+  'hit-glow': '⚡ Phát sáng nháy nhẹ theo nhát',
+  'chroma': '⚡ Viền màu lăng kính',
+  'swing': '☁ Lắc lư theo phách',
+  'orbit': '☁ Xoay trôi chậm',
+  'pull-back': '☁ Kéo lùi điện ảnh',
+  'drift-diag': '☁ Trôi chéo',
   'zoom3d': '⚡ Zoom 3D lao sâu',
   'pan-film': '☁ Lướt ngang như cuộn phim',
   'grid3': '⚡ Chia ba ô',
@@ -2303,7 +2329,7 @@ function el(tag, attrs, ...kids) {
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'class') e.className = v;
     else if (k === 'style') e.style.cssText = v;
-    else if (k in e && k !== 'list') { try { e[k] = v; } catch (_) { e.setAttribute(k, v); } }
+    else if (k in e && k !== 'list' && k !== 'download') { try { e[k] = v; } catch (_) { e.setAttribute(k, v); } }
     else e.setAttribute(k, v);
   }
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
@@ -2339,7 +2365,9 @@ const AN = (() => {
   // Nhạc: giải mã bằng trình duyệt rồi dùng đúng bộ phân tích của bản Windows
   async function analyzeMusic(file) {
     const ab = await file.arrayBuffer();
-    const buffer = await ctx().decodeAudioData(ab);
+    let buffer;
+    try { buffer = await ctx().decodeAudioData(ab); }
+    catch (e) { throw new Error('Không đọc được âm thanh trong file này (định dạng chưa hỗ trợ hoặc video không có tiếng)'); }
     const x = await resampleMono(buffer, MUS.SR);
     if (x.length < MUS.SR * 2) throw new Error('Bài nhạc quá ngắn');
     const a = MUS.analyzeSignal(x);
@@ -2429,7 +2457,7 @@ const AN = (() => {
         if (t - lastThumb >= 1) { lastThumb = t; thumbs.push({ t, url: thumbOf(v, v.videoWidth, v.videoHeight) }); }
         if (onProgress && v.duration) onProgress(Math.min(1, t / v.duration));
       };
-      v.onerror = () => reject(new Error('Trình duyệt không đọc được video này'));
+      v.onerror = () => reject(new Error('Trình duyệt không đọc được định dạng video này (nên dùng MP4, MOV, WEBM)'));
       v.onloadeddata = async () => {
         const d = v.duration || 0;
         take(0);
@@ -2455,7 +2483,9 @@ const AN = (() => {
     const isImage = item.kind === 'image';
     let grid, clipS, thumbs, dur, w, h;
     if (isImage) {
-      const bmp = await createImageBitmap(item.file);
+      let bmp;
+      try { bmp = await createImageBitmap(item.file); }
+      catch (e) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => createImageBitmap(im).then(res, rej); im.onerror = () => rej(new Error(/\.(heic|heif)$/i.test(item.name || '') ? 'Trình duyệt này chưa đọc được ảnh HEIC (hãy mở bằng Safari trên iPhone/Mac, hoặc đổi sang JPG)' : 'Không đọc được ảnh này')); im.src = item.url; }); }
       const cv = document.createElement('canvas'), cc = document.createElement('canvas');
       grid = [toRGB(grab(bmp, AW, AH, cv))]; clipS = [{ t: 0, rgba: grab(bmp, SZ, SZ, cc, bmp.width, bmp.height, true).slice() }];
       thumbs = [{ t: 0, url: thumbOf(bmp, bmp.width, bmp.height) }]; dur = 0; w = bmp.width; h = bmp.height; item.bitmap = bmp;
@@ -2556,11 +2586,16 @@ vec3 lutc(vec3 c, float idx){
   return mix(texture(tLut,q0).rgb, texture(tLut,q1).rgb, b-b0);
 }
 vec2 xf(vec3 r0, vec3 r1, vec2 p){ return vec2(dot(r0, vec3(p,1.0)), dot(r1, vec3(p,1.0))); }
-vec2 remap(vec2 p, float lay){
-  bool land = uRes.x > uRes.y;
-  if (lay > 0.5 && lay < 1.5) { if (land) p.x = 1.0/3.0 + fract(p.x*3.0)/3.0; else p.y = 1.0/3.0 + fract(p.y*3.0)/3.0; }
-  if (lay > 1.5 && lay < 2.5) { if (land) { bool r = p.x > 0.5; p.x = 0.25 + fract(p.x*2.0)/2.0; if (r) p.x = 1.0 - p.x; } else { bool b = p.y > 0.5; p.y = 0.25 + fract(p.y*2.0)/2.0; if (b) p.x = 1.0 - p.x; } }
-  return p;
+// chia ô: mỗi ô hiện TRỌN khung hình (thu nhỏ vừa ô), phần thừa là nền mờ -> không bao giờ mất mặt
+vec3 remap(vec2 p, float lay){
+  bool land = uRes.x > uRes.y; float n = lay < 1.5 ? 3.0 : 2.0;
+  if (lay < 0.5 || lay > 2.5) return vec3(p, 1.0);
+  vec2 q; float inside;
+  if (!land) { float y = fract(p.y*n); float w = 1.0/n; float x0 = 0.5 - w*0.5; q = vec2((p.x - x0)/w, y); inside = step(x0, p.x)*step(p.x, x0 + w);
+    if (lay > 1.5 && p.y > 0.5) q.x = 1.0 - q.x; }
+  else { float x = fract(p.x*n); float h = 1.0/n; float y0 = 0.5 - h*0.5; q = vec2(x, (p.y - y0)/h); inside = step(y0, p.y)*step(p.y, y0 + h);
+    if (lay > 1.5 && p.x > 0.5) q.x = 1.0 - q.x; }
+  return vec3(q, inside);
 }
 vec3 samp(sampler2D t, vec2 s, float lod, float rgb, vec2 dir){
   if (rgb > 0.0) { vec2 d = vec2(rgb/uRes.x, 0.0); return vec3(textureLod(t, s+d, lod).r, textureLod(t, s, lod).g, textureLod(t, s-d, lod).b); }
@@ -2576,9 +2611,10 @@ vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, ve
     else if (d.x < bx+bw && d.y < by+bwy) c = vec3(1.0);
     else { vec2 s = xf(N0,N1,p); c = textureLod(t, s, 6.0).rgb*0.78; }
   } else {
-    vec2 q = remap(p, lay); vec2 s = xf(M0,M1,q);
-    bool inside = s.x>=0.0 && s.y>=0.0 && s.x<=1.0 && s.y<=1.0;
-    if (inside) c = samp(t, s, P2.x, P1.y, P4.xy);
+    vec3 rq = remap(p, lay); vec2 q = rq.xy; vec2 s = xf(M0,M1,q);
+    bool inside = rq.z > 0.5 && s.x>=0.0 && s.y>=0.0 && s.x<=1.0 && s.y<=1.0;
+    if (rq.z < 0.5) { vec2 sb = xf(N0,N1,p); c = textureLod(t, clamp(sb,0.0,1.0), 6.5).rgb*0.7; }
+    else if (inside) c = samp(t, s, P2.x, P1.y, P4.xy);
     else if (P2.z > 0.5 && P2.z < 1.5) { vec2 sb = xf(N0,N1,q); c = textureLod(t, clamp(sb,0.0,1.0), 6.5).rgb*0.85; }
     else c = vec3(0.0);
   }
@@ -2720,11 +2756,21 @@ void main(){
     if (fx.has('hit-zoomout')) Z *= 1 + decay(0.3, 7);
     if (fx.has('freeze-zoom') && s.velocity) { const a = s.velocity.at + o.hIn, f = s.velocity.freeze || 0.4; Z *= 1 + 0.14 * Math.min(1, Math.max(0, t - a) * 10) * (t < a + f ? 1 : 0); }
     if (fx.has('breathe')) Z *= 1.02 + 0.025 * (1 - Math.cos(2 * Math.PI * t / (Pp * 4)));
+    const te = Math.max(0, t - o.hIn), dir = o.index % 2 ? 1 : -1, u = Math.min(1, t / L);
+    if (fx.has('cut-spin')) Z *= 1 + 0.22 * ex(-te * 7);
+    if (fx.has('pull-back')) Z *= 1 + 0.32 * Math.pow(1 - u, 3);
+    if (fx.has('orbit')) Z *= 1.06 + 0.06 * u;
+    if (fx.has('drift-diag')) Z *= 1.16;
+    if (fx.has('heartbeat')) Z *= 1 + 0.07 * ex(-bt * 14) + (bt > 0.16 ? 0.05 * ex(-(bt - 0.16) * 14) : 0);
+    if (fx.has('swing')) Z *= 1.04;
     if (o.eIn && o.eIn.zoom) Z *= 1 + o.eIn.zoom * rin;
     if (o.eOut && o.eOut.zoom) Z *= 1 + o.eOut.zoom * rout;
     let ang = 0;
     if (fx.has('hit-rotate')) hits.forEach((h, q) => { if (t >= h.t) ang += (q % 2 ? -1 : 1) * 0.07 * (0.6 + 0.4 * h.s) * ex(-(t - h.t) * 8); });
     if (fx.has('sway')) ang += 0.018 * Math.sin(2 * Math.PI * t / (Pp * 4));
+    if (fx.has('cut-spin')) ang += dir * 0.32 * ex(-te * 7);
+    if (fx.has('swing')) ang += 0.045 * Math.sin(2 * Math.PI * (t - o.hIn) / (2 * Pp));
+    if (fx.has('orbit')) ang += dir * 0.07 * (u - 0.5);
     if (o.eIn && o.eIn.rot) ang += o.eIn.rot * rin;
     if (o.eOut && o.eOut.rot) ang += o.eOut.rot * rout;
     if (ang) Z *= 1 + (Math.max(W, H) / Math.min(W, H) + 0.2) * Math.abs(ang);
@@ -2735,6 +2781,7 @@ void main(){
     let fx_ = 0, fy_ = 0;
     const panDir = (c.isImage && (fx.has('kb-in') || fx.has('kb-out'))) || fx.has('drift') ? (o.index % 2 ? 1 : -1) : 0;
     if (panDir) fx_ += 0.7 * panDir * (t / L - 0.5);
+    if (fx.has('drift-diag')) { fx_ += dir * (u - 0.5) * 1.6; fy_ += (u - 0.5) * 1.2; }
     if (fx.has('pan-film')) fx_ = o.index % 2 ? (2 * Math.min(1, t / L) - 1) : (1 - 2 * Math.min(1, t / L));
     if (fx.has('shake')) { fx_ += 0.85 * Math.sin(t * 47) * ex(-t * 3.5); fy_ += 0.85 * Math.cos(t * 53) * ex(-t * 3.5); }
     if (fx.has('hit-shake')) { const d = decay(0.9, 10); fx_ += Math.sin(t * 61) * d; fy_ += Math.cos(t * 57) * d; }
@@ -2788,6 +2835,9 @@ void main(){
     if (o.eIn && o.eIn.blurX) bdx += o.eIn.blurX * rin; if (o.eOut && o.eOut.blurX) bdx += o.eOut.blurX * rout;
     if (o.eIn && o.eIn.blurY) bdy += o.eIn.blurY * rin; if (o.eOut && o.eOut.blurY) bdy += o.eOut.blurY * rout;
     if (fx.has('grain')) noise += 0.05;
+    let glow = fx.has('glow') ? 0.45 : 0;
+    if (fx.has('hit-glow')) { const gsum = hits.reduce((a, h) => a + (t >= h.t ? (0.6 + 0.4 * h.s) * ex(-(t - h.t) * 6) : 0), 0); bright += 0.13 * Math.min(1.5, gsum); glow = Math.max(glow, Math.min(0.75, 0.55 * gsum)); }
+    if (fx.has('chroma')) rgb += W / 200;
     const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : 0;
     const lutName = c.lut || o.globalLut;
     const li = lutName && lutName !== 'none' ? LUT_NAMES.indexOf(lutName) : -1;
@@ -2795,7 +2845,7 @@ void main(){
     return {
       M0: M.M0, M1: M.M1, N0: N.M0, N1: N.M1,
       P1: [bright, rgb, bw, neg], P2: [blur, layout, mode === 'blur' ? 1 : mode === 'fit' ? 2 : 0, 1],
-      P3: [li, +g.b || 0, +g.c || 0, +g.s || 0], P4: [bdx, bdy, fx.has('glow') ? 0.45 : 0, noise], fx,
+      P3: [li, +g.b || 0, +g.c || 0, +g.s || 0], P4: [bdx, bdy, glow, noise], fx,
     };
   }
   return { make, layerParams, TCODE, XCODE, LUT_NAMES };
@@ -3448,7 +3498,7 @@ const st = {
   plan: null, sel: null, undo: [], redo: [], seed: 1, prompt: '', genre: 'auto', recipe: 'auto', mixRecipes: true, inspTab: 'frame',
   settings: { platform: 'tiktok', duration: 30, fit: 'crop', origAudio: 0, sfx: true, useClip: true },
 };
-const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i, VID_EXT = /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i, AUD_EXT = /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i;
+const IMG_EXT = /\.(jpe?g|jfif|png|webp|gif|bmp|heic|heif|avif|tiff?|ico)$/i, VID_EXT = /\.(mp4|mov|m4v|webm|mkv|avi|3gp|3g2|ts|mts|m2ts|mpe?g|wmv|flv|ogv)$/i, AUD_EXT = /\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|wma|amr|aiff?|caf|weba|mka)$/i;
 
 // ---------- khởi động ----------
 function init() {
@@ -3567,7 +3617,7 @@ async function pump() {
         m.w = r.w; m.h = r.h; m.duration = r.dur; m.shots = r.shots; m.status = 'done';
         if (m.kind === 'image' && !m.bitmap) m.bitmap = await createImageBitmap(m.file);
       } catch (e) { m.status = 'error'; m.err = e.message; toast(m.name + ': ' + e.message, true); }
-      anRunning--; rebuildShots(); renderLib(); showAn(); updateEmpty(); pump(); saveSoon();
+      anRunning--; rebuildShots(); renderLib(); renderMusicTab(); showAn(); updateEmpty(); pump(); saveSoon();
     })();
   }
 }
@@ -3582,14 +3632,28 @@ function showAn() {
   $('#anBar').style.width = Math.round(100 * (done + (cur ? cur.progress : 0)) / tot) + '%';
   $('#anText').textContent = `Đang phân tích ${done}/${tot}` + (cur ? ` · ${cur.name.slice(0, 18)} ${Math.round(cur.progress * 100)}%` : '');
 }
-async function setMusic(file) {
+// lưu nhạc (cả bài hoặc đoạn đã chọn) ra file WAV
+function saveMusicFile(onlyRange) {
+  const buf = st.musicBuf; if (!buf) return; const r = onlyRange && st.musicRange ? st.musicRange : { a: 0, b: buf.duration };
+  const sr = buf.sampleRate, ch = Math.min(2, buf.numberOfChannels), i0 = Math.floor(r.a * sr), n = Math.max(1, Math.floor((r.b - r.a) * sr));
+  const out = new DataView(new ArrayBuffer(44 + n * ch * 2)); const wstr = (o, t) => { for (let k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); };
+  wstr(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); wstr(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true); out.setUint32(24, sr, true); out.setUint32(28, sr * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); wstr(36, 'data'); out.setUint32(40, n * ch * 2, true);
+  const chans = Array.from({ length: ch }, (_, c) => buf.getChannelData(c)); let o = 44;
+  for (let k = 0; k < n; k++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, chans[c][i0 + k] || 0)); out.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  const name = asciiName(st.musicName.replace(/\.[^.]+$/, '')) + (onlyRange ? ` ${Math.round(r.a)}-${Math.round(r.b)}s` : '') + '.wav';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'audio/wav' })); a.setAttribute('download', name); document.body.append(a); a.click(); a.remove();
+  toast('Đã lưu ' + name);
+}
+const asciiName = (t) => String(t || 'video').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 _-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 50) || 'video';
+async function setMusic(file, fromVideo) {
+  if (fromVideo) toast('Đang tách nhạc từ video…');
   st.musicName = file.name; st.musicFile = file; st.music = null; st.musicRange = null; renderMusicTab(); TL.draw();
   toast('Đang phân tích nhạc…');
   try {
     const { a, buffer } = await AN.analyzeMusic(file);
     st.music = a; st.musicBuf = buffer; PLAY.setMusic(buffer);
     renderMusicTab(); TL.fit(); updateEmpty(); saveSoon();
-    toast(`Nhạc: ${Math.round(a.bpm)} BPM · ${a.sections.length} đoạn. Kéo hai đầu thanh nhạc để chọn đoạn.`);
+    toast(`${fromVideo ? 'Đã tách nhạc từ video · ' : 'Nhạc: '}${Math.round(a.bpm)} BPM · ${a.sections.length} đoạn. Kéo hai đầu thanh nhạc để chọn đoạn.`);
     if (st.plan) build(false);
   } catch (e) { toast('Không đọc được nhạc: ' + e.message, true); }
 }
@@ -3605,15 +3669,24 @@ function renderLib() {
       m.status !== 'done' ? el('div', { class: 'st' }, m.status === 'error' ? '⚠ Lỗi' : m.status === 'run' ? Math.round(m.progress * 100) + '%' : '…') : null,
       lab ? el('span', { class: 'b' }, lab) : null,
       el('span', { class: 'd' }, m.kind === 'image' ? 'Ảnh' : fmt(m.duration || 0)),
+      m.kind === 'video' && m.status === 'done' && (m.shots || []).some((x) => x.hasAudio) ? el('span', { class: 'x', style: 'right:30px', title: 'Lấy tiếng của video này làm nhạc nền', onclick: (e) => { e.stopPropagation(); setMusic(m.file, true); } }, '♪') : null,
       el('span', { class: 'x', title: m.off ? 'Dùng lại' : 'Không dùng file này', onclick: (e) => { e.stopPropagation(); m.off = !m.off; rebuildShots(); renderLib(); } }, m.off ? '↺' : '✕'));
     g.append(card);
   }
 }
 function renderMusicTab() {
   const b = $('#tbMusic'); b.innerHTML = '';
-  const inp = el('input', { type: 'file', accept: 'audio/*', hidden: true, onchange: (e) => { if (e.target.files[0]) setMusic(e.target.files[0]); } });
+  const inp = el('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.amr,.wma', hidden: true, onchange: (e) => { if (e.target.files[0]) setMusic(e.target.files[0]); } });
+  const vinp = el('input', { type: 'file', accept: 'video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp', hidden: true, onchange: (e) => { if (e.target.files[0]) setMusic(e.target.files[0], true); } });
   b.append(el('div', { class: 'cur' }, el('b', {}, st.musicName || 'Chưa chọn nhạc'), el('div', { class: 'small muted' }, st.music ? `${Math.round(st.music.bpm)} BPM · ${fmt(st.music.duration)} · ${st.music.sections.length} đoạn nhạc` : st.musicName ? 'Đang phân tích…' : 'Chọn bài nhạc riêng của bạn (mp3, m4a, wav…)')),
-    el('label', { class: 'btn primary', style: 'display:inline-block;margin-bottom:12px' }, inp, st.musicName ? 'Đổi bài nhạc…' : 'Chọn file nhạc…'));
+    el('div', { class: 'row', style: 'margin-bottom:10px' }, el('label', { class: 'btn primary' }, inp, st.musicName ? 'Đổi bài nhạc…' : 'Chọn file nhạc…'), el('label', { class: 'btn' }, vinp, '🎬 Lấy nhạc từ video…')));
+  // trích nhạc từ video đã có trong thư viện
+  const vids = st.files.map((id) => st.media[id]).filter((m) => m.kind === 'video' && m.status === 'done' && (m.shots || []).some((x) => x.hasAudio));
+  if (vids.length) {
+    const sel = el('select', {}, ...vids.map((m) => el('option', { value: m.id }, m.name)));
+    b.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Hoặc lấy tiếng từ video trong thư viện'), el('div', { class: 'row' }, sel, el('button', { class: 'btn small', onclick: () => setMusic(st.media[sel.value].file, true) }, 'Dùng làm nhạc'))));
+  }
+  if (st.musicBuf) b.append(el('div', { class: 'row', style: 'margin:4px 0 8px' }, el('button', { class: 'btn small', onclick: () => saveMusicFile(false) }, '⤓ Lưu cả bài ra file'), st.musicRange ? el('button', { class: 'btn small', onclick: () => saveMusicFile(true) }, '⤓ Lưu đoạn đã chọn') : null));
   if (st.music) {
     const r = st.musicRange;
     b.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Chọn đoạn nhạc'),
@@ -3892,32 +3965,57 @@ function showExport() {
       el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Độ phân giải'), chips([[720, '720p'], [1080, '1080p'], [1440, '2K'], [2160, '4K']], res, (v) => { res = v; body(); })),
       el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Khung hình / giây'), chips([[30, '30'], [60, '60']], fps, (v) => { fps = v; body(); })),
       el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Chất lượng'), chips([['fast', 'Nhẹ'], ['std', 'Tiêu chuẩn'], ['high', 'Cao']], q, (v) => { q = v; body(); })),
+      el('div', { class: 'meta', style: 'margin-top:8px' }, isMobile() ? (isIOS() ? 'Xong sẽ hiện nút “Lưu vào Ảnh” (iPhone yêu cầu bấm một lần để lưu).' : 'Xong sẽ tự lưu vào máy (thư mục Tải xuống, hiện trong Thư viện ảnh) và có nút “Lưu vào Ảnh”.') : window.showSaveFilePicker ? 'Bấm Bắt đầu xuất rồi chọn nơi lưu một lần; xuất xong video tự lưu thẳng vào đó.' : 'Xuất xong video tự lưu vào thư mục Tải xuống.'),
       el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'btn primary', onclick: () => doExport(W, H, fps, q) }, '⤓ Bắt đầu xuất')));
   };
   body(); modal(box);
 }
 function modal(content) { const m = $('#modal'); m.innerHTML = ''; if (!content) { m.classList.remove('on'); return; } m.append(content); m.classList.add('on'); }
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function exportName(H) {
+  const name = asciiName(st.plan.titles && st.plan.titles[0] && st.plan.titles[0].text ? st.plan.titles[0].text : $('#projName').value || 'video').slice(0, 40);
+  const d = new Date(); const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${name} ${H}p ${stamp}.mp4`;
+}
 async function doExport(W, H, fps, q) {
+  const fname = exportName(H);
+  // máy tính: hỏi nơi lưu ngay lúc bấm (trình duyệt chỉ cho phép khi vừa bấm), xong là ghi thẳng vào đó
+  let handle = null;
+  if (!isMobile() && window.showSaveFilePicker) {
+    try { handle = await window.showSaveFilePicker({ suggestedName: fname, startIn: 'videos', types: [{ description: 'Video MP4', accept: { 'video/mp4': ['.mp4'] } }] }); }
+    catch (e) { if (e.name === 'AbortError') return; handle = null; }
+  }
   const box = el('div', { class: 'box' }); const msg = el('div', { class: 'meta' }, 'Chuẩn bị…'); const bar = el('i', {});
-  box.append(el('h3', {}, 'Đang xuất video'), msg, el('div', { class: 'pb', style: 'flex:none;width:100%;height:8px' }, bar), el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn', onclick: () => EXP.stop() }, 'Hủy')));
+  const warn = el('div', { class: 'warnbox' }, '⚠️ Đang xuất video. Đừng tắt màn hình, khóa máy hay chuyển sang tab / ứng dụng khác cho đến khi xong, nếu không video sẽ xuất chậm hoặc bị dừng.');
+  box.append(el('h3', {}, 'Đang xuất video'), warn, msg, el('div', { class: 'pb', style: 'flex:none;width:100%;height:8px' }, bar), el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn', onclick: () => EXP.stop() }, 'Hủy')));
   modal(box);
+  // giữ màn hình sáng trong lúc xuất
+  let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (_) {}
+  let hiddenWhile = false; const onVis = () => { if (document.hidden) hiddenWhile = true; else if (lock === null || lock.released) { try { navigator.wakeLock && navigator.wakeLock.request('screen').then((l) => { lock = l; }); } catch (_) {} } };
+  document.addEventListener('visibilitychange', onVis);
   const gl = $('#gl'); const ow = gl.width, oh = gl.height; EXP_ACTIVE = true;
   try {
     gl.width = W; gl.height = H;
     const orig = {};
     for (const s of st.plan.slots) { if (s.audio && s.audio.orig > 0 && !orig[s.clip.file] && st.media[s.clip.file]) { msg.textContent = 'Đọc tiếng gốc…'; try { orig[s.clip.file] = await AN.ctx().decodeAudioData(await st.media[s.clip.file].file.arrayBuffer()); } catch (_) {} } }
     const blob = await EXP.run({ plan: st.plan, W, H, fps, quality: q, origBuffers: orig, onProgress: (p, t) => { bar.style.width = Math.round(p * 100) + '%'; if (t) msg.textContent = t; } });
-    const name = (st.plan.titles && st.plan.titles[0] && st.plan.titles[0].text ? st.plan.titles[0].text : $('#projName').value || 'video').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 40) || 'video';
-    const fname = `${name} ${S.PLATFORMS[st.settings.platform].name.replace(/[^\p{L}\p{N} ]+/gu, '')} ${H}p.mp4`;
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob); const file = new File([blob], fname, { type: 'video/mp4' });
+    let saved = '';
+    if (handle) { try { const w = await handle.createWritable(); await w.write(blob); await w.close(); saved = `Đã lưu vào máy: ${handle.name}`; } catch (e) { saved = ''; } }
+    if (!saved && !isIOS()) { const a = document.createElement('a'); a.href = url; a.setAttribute('download', fname); document.body.append(a); a.click(); a.remove(); saved = isMobile() ? 'Đã lưu vào thư mục Tải xuống (mở Thư viện ảnh / Google Photos để xem).' : 'Đã lưu vào thư mục Tải xuống.'; }
+    const canShare = navigator.canShare && navigator.canShare({ files: [file] });
     box.innerHTML = '';
-    const f = new File([blob], fname, { type: 'video/mp4' });
     box.append(el('h3', {}, 'Xong ✓', el('span', { onclick: () => modal(null) }, '✕')), el('div', { class: 'meta' }, `${fname} · ${(blob.size / 1048576).toFixed(1)} MB`),
-      el('video', { src: url, controls: true, style: 'width:100%;max-height:50vh;border-radius:8px;background:#000' }),
-      el('div', { class: 'row', style: 'margin-top:10px' }, el('a', { class: 'btn primary', href: url, download: fname }, '⤓ Tải về máy'),
-        navigator.canShare && navigator.canShare({ files: [f] }) ? el('button', { class: 'btn', onclick: () => navigator.share({ files: [f], title: fname }).catch(() => {}) }, 'Chia sẻ…') : null));
+      saved ? el('div', { class: 'okbox' }, '✓ ' + saved) : null,
+      isIOS() ? el('div', { class: 'okbox' }, 'Bấm “Lưu vào Ảnh” rồi chọn “Lưu video” để video vào ứng dụng Ảnh.') : null,
+      hiddenWhile ? el('div', { class: 'meta' }, 'Lúc xuất có chuyển tab/ứng dụng nên có thể chậm hơn bình thường.') : null,
+      el('video', { src: url, controls: true, playsInline: true, style: 'width:100%;max-height:46vh;border-radius:8px;background:#000' }),
+      el('div', { class: 'row', style: 'margin-top:10px' },
+        canShare && isMobile() ? el('button', { class: 'btn primary', onclick: () => navigator.share({ files: [file], title: fname }).catch(() => {}) }, '📲 Lưu vào Ảnh / Chia sẻ') : null,
+        el('a', { class: 'btn' + (canShare && isMobile() ? '' : ' primary'), href: url, download: fname }, isMobile() ? 'Tải file về' : 'Lưu thêm một bản…'),
+        canShare && !isMobile() ? el('button', { class: 'btn', onclick: () => navigator.share({ files: [file], title: fname }).catch(() => {}) }, 'Chia sẻ…') : null));
   } catch (e) { console.error(e); box.innerHTML = ''; box.append(el('h3', {}, 'Không xuất được', el('span', { onclick: () => modal(null) }, '✕')), el('div', { class: 'meta' }, e.message)); }
-  finally { EXP_ACTIVE = false; gl.width = ow; gl.height = oh; layout(); PLAY.refresh(); }
+  finally { EXP_ACTIVE = false; gl.width = ow; gl.height = oh; layout(); PLAY.refresh(); document.removeEventListener('visibilitychange', onVis); try { lock && lock.release(); } catch (_) {} }
 }
 
 // ---------- lưu dự án (trên máy, IndexedDB) ----------
