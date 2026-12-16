@@ -31,6 +31,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 #projName { width: 150px; background: transparent; border-color: transparent; }
 #dirbar { display: flex; gap: 8px; padding: 8px 12px 4px; align-items: stretch; background: var(--bg); }
 #dirbar select { flex: none; max-width: 210px; }
+.only-m { display: none; }
 #prompt { flex: 1; resize: none; min-height: 38px; max-height: 90px; line-height: 1.35; padding: 8px 12px; }
 #hint { padding: 0 12px 6px; min-height: 22px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--text2); }
 #hint .tag { background: #26324a; color: #b9cdf5; border-radius: 10px; padding: 1px 8px; } #hint .tag.neg { background: #3d2a2c; color: #f3b3b5; }
@@ -99,7 +100,7 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
   body { font-size: 14px; }
   #top { height: 46px; gap: 2px; padding: 0 6px; } #projName, .lbl, #selDur, .hide-m { display: none; } #selPlatform { max-width: 96px; min-width: 0; padding: 5px 6px; font-size: 13px; }
   .brand { font-size: 13px; } #top .ib { padding: 6px 7px; } #top .btn { padding: 6px 10px; } #bExport { flex: none; }
-  #dirbar { flex-wrap: wrap; padding: 6px 8px 2px; gap: 6px; } #dirbar select { flex: 1 1 40%; max-width: none; min-width: 0; font-size: 13px; } #prompt { flex: 1 1 100%; order: 3; min-height: 36px; }
+  #dirbar { flex-wrap: wrap; padding: 6px 8px 2px; gap: 6px; } #dirbar select { flex: 1 1 30%; max-width: none; min-width: 0; font-size: 13px; } #dirbar .only-m { display: block; flex: 0 0 auto; width: 84px; } #prompt { flex: 1 1 100%; order: 3; min-height: 36px; }
   #bBuild { order: 4; flex: 1; } #bVariant { order: 5; }
   #hint { padding: 0 8px 4px; min-height: 0; }
   #ws { display: flex; flex-direction: column; height: calc(100% - 46px - 98px - 58px); }
@@ -133,6 +134,7 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
 <div id="dirbar">
   <select id="selRecipe" title="Công thức dựng"></select>
   <select id="selGenre" title="Thể loại"></select>
+  <select id="selDurM" class="only-m" title="Độ dài video"></select>
   <textarea id="prompt" rows="1" spellcheck="false" placeholder="Ý tưởng video, ví dụ: hot trend giật theo nhạc, tiêu đề: Mùa Hè Rực Rỡ"></textarea>
   <button class="btn primary" id="bBuild">✨ <span>Tạo video</span></button>
   <button class="ib" id="bVariant" title="Phương án khác (đổi công thức)">🔀</button>
@@ -378,32 +380,37 @@ const RECIPES = [
   R('velocity', 'Velocity', { desc: 'Tua nhanh rồi chậm đúng nhát nhạc, đứng hình ở cao trào', pattern: [1, 1, 2], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-blur'], trProb: 0.55, trDur: 0.25, packs: [['hit-zoom'], ['hit-shake', 'hit-zoom']], velocity: true, freeze: true, lut: 'teal-orange', title: 'kinetic', kw: ['velocity', 'tua nhanh', 'nhanh cham', 'speed ramp'] }),
   R('glitch', 'Glitch nhiễu', { desc: 'Nhiễu số, tách màu RGB, rung giật', pattern: [1, 1, 2], trans: ['glitch', 'rgb-split', 'pixelize'], trProb: 0.65, trDur: 0.25, packs: [['hit-rgb', 'hit-shake'], ['glitch', 'hit-rgb'], ['hit-negate', 'hit-zoom']], lut: 'cool', gfx: ['vhs'], title: 'glitch', kw: ['glitch', 'nhieu', 'loi hinh'] }),
   R('zoom3d', 'Zoom 3D', { desc: 'Ảnh phóng sâu theo nhịp, chuyển cảnh lao vào', pattern: [2], calm: 2, trans: ['zoom-blur', 'zoom-out-in', 'flash-zoom'], trProb: 0.8, trDur: 0.3, packs: [['zoom3d', 'hit-flash'], ['zoom3d']], photo: true, lut: 'vivid', title: 'mask-big', kw: ['3d', 'zoom 3d', 'phong sau'] }),
-  R('filmroll', 'Lướt phim', { desc: 'Ảnh trượt ngang như cuộn phim, hạt phim', style: 'chill', pattern: [2], calm: 2, trans: ['slide-left', 'smooth-left'], trProb: 0.9, trDur: 0.35, packs: [['pan-film', 'grain']], photo: true, lut: 'film', gfx: ['grain'], title: 'cinematic', kw: ['luot phim', 'cuon phim', 'film'] }),
-  R('cinema', 'Chill điện ảnh', { desc: 'Cắt chậm, trôi nhẹ, tối viền, chữ sang', style: 'chill', pattern: [4], calm: 2, trans: ['dissolve', 'blur-dissolve', 'fade-slow', 'light-leak'], trProb: 0.7, trDur: 0.7, packs: [['drift'], ['breathe'], ['kb-in'], ['kb-out']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh', 'cinematic'] }),
+  R('filmroll', 'Lướt phim', { sfx: true, desc: 'Ảnh trượt ngang như cuộn phim, hạt phim', style: 'chill', pattern: [2], calm: 2, trans: ['slide-left', 'smooth-left'], trProb: 0.9, trDur: 0.35, packs: [['pan-film', 'grain']], photo: true, lut: 'film', gfx: ['grain'], title: 'cinematic', kw: ['luot phim', 'cuon phim', 'film'] }),
+  R('cinema', 'Chill điện ảnh', { sfx: true, desc: 'Cắt chậm, trôi nhẹ, tối viền, chữ sang', style: 'chill', pattern: [4], calm: 2, trans: ['dissolve', 'blur-dissolve', 'fade-slow', 'light-leak'], trProb: 0.7, trDur: 0.7, packs: [['drift'], ['breathe'], ['kb-in'], ['kb-out']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh', 'cinematic'] }),
   R('tilt', 'Lắc nhịp', { desc: 'Ảnh nghiêng trái phải theo phách', pattern: [1, 1], trans: ['spin-left', 'spin-right'], trProb: 0.35, trDur: 0.25, packs: [['hit-rotate', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac', 'nghieng', 'lac nhip'] }),
   R('bwpop', 'Đen trắng xen màu', { desc: 'Đoạn đen trắng xen đoạn màu, chớp theo nhát', pattern: [1, 1, 2], trans: ['flash'], trProb: 0.25, trDur: 0.2, packs: [['bw', 'hit-zoom'], ['hit-flash', 'hit-zoom']], order: 'alt', lut: 'vivid', title: 'slide-up', kw: ['den trang'] }),
-  R('grid', 'Chia ô theo nhịp', { desc: 'Ảnh nhân ba ô, nhân đôi, xen ảnh to', pattern: [2], calm: 2, packs: [['grid3', 'hit-flash'], ['hit-zoomout'], ['mirror2', 'hit-flash'], ['hit-zoomout']], order: 'alt', photo: true, lut: 'clean', title: 'word-pop', kw: ['chia o', 'nhan doi', 'luoi'] }),
-  R('framed', 'Ảnh lồng khung', { desc: 'Ảnh trong khung viền trắng trên nền mờ, trượt nhẹ', style: 'chill', pattern: [2], calm: 2, trans: ['slide-up', 'smooth-up', 'overlay-fade'], trProb: 0.85, trDur: 0.4, packs: [['frame-in', 'kb-in'], ['frame-in', 'kb-out']], order: 'alt', photo: true, lut: 'soft', title: 'script', kw: ['long khung', 'khung anh', 'polaroid'] }),
+  R('grid', 'Chia ô theo nhịp', { desc: 'Ảnh nhân ba ô, nhân đôi, xen ảnh to', pattern: [2], calm: 2, packs: [['grid3', 'hit-flash'], ['hit-zoomout'], ['mirror2', 'hit-flash'], ['hit-zoomout']], order: 'alt', photo: true, lut: 'clean', title: 'word-pop', kw: ['chia o tinh', 'nhan doi', 'luoi'] }),
+  R('framed', 'Ảnh lồng khung', { sfx: true, desc: 'Ảnh trong khung viền trắng trên nền mờ, trượt nhẹ', style: 'chill', pattern: [2], calm: 2, trans: ['slide-up', 'smooth-up', 'overlay-fade'], trProb: 0.85, trDur: 0.4, packs: [['frame-in', 'kb-in'], ['frame-in', 'kb-out']], order: 'alt', photo: true, lut: 'soft', title: 'script', kw: ['long khung', 'khung anh', 'polaroid'] }),
   R('shakergb', 'Rung tách màu', { desc: 'Rung mạnh kèm tách màu ở mỗi nhát', pattern: [1, 1, 2], trans: ['whip-blur-up', 'rgb-split'], trProb: 0.45, trDur: 0.22, packs: [['hit-shake', 'hit-rgb'], ['jitter', 'hit-rgb']], lut: 'teal-orange', title: 'glitch', kw: ['rung', 'tach mau'] }),
   R('club', 'Chớp tối club', { desc: 'Nhấp nháy, âm bản, không khí quẩy', pattern: [1], calm: 2, trans: ['dip-black'], trProb: 0.35, trDur: 0.2, packs: [['strobe', 'hit-zoom'], ['hit-negate', 'hit-shake']], lut: 'cool', gfx: ['vignette'], title: 'neon', kw: ['club', 'quay', 'bar', 'nhap nhay'] }),
-  R('sunny', 'Nắng nhẹ', { desc: 'Phát sáng, trôi chậm, rò sáng ấm', style: 'chill', pattern: [4], calm: 2, trans: ['light-leak', 'mix', 'clear-in', 'dissolve'], trProb: 0.8, trDur: 0.6, packs: [['glow', 'drift'], ['glow', 'breathe']], lut: 'warm', title: 'script', kw: ['nang nhe', 'anh nang', 'trong treo'] }),
-  R('vhs', 'Hoài niệm VHS', { desc: 'Băng từ cũ, nhấp nháy, cháy phim', style: 'chill', pattern: [2], calm: 2, trans: ['film-burn', 'fade-gray'], trProb: 0.6, trDur: 0.4, packs: [['flicker', 'kb-in'], ['flicker', 'kb-out']], lut: 'vintage', gfx: ['vhs', 'grain'], title: 'typewriter', kw: ['vhs', 'hoai niem', 'retro', 'xua'] }),
-  R('ink', 'Sơn loang mềm', { desc: 'Chuyển cảnh loang mực, lật trang, chuyển động lắc lư', style: 'chill', pattern: [2, 4], calm: 1, trans: ['ink', 'paint', 'page', 'diamond'], trProb: 0.9, trDur: 0.6, packs: [['kb-in'], ['sway'], ['kb-out']], lut: 'soft', title: 'blur-in', kw: ['son loang', 'loang', 'mem mai'] }),
+  R('sunny', 'Nắng nhẹ', { sfx: true, desc: 'Phát sáng, trôi chậm, rò sáng ấm', style: 'chill', pattern: [4], calm: 2, trans: ['light-leak', 'mix', 'clear-in', 'dissolve'], trProb: 0.8, trDur: 0.6, packs: [['glow', 'drift'], ['glow', 'breathe']], lut: 'warm', title: 'script', kw: ['nang nhe', 'anh nang', 'trong treo'] }),
+  R('vhs', 'Hoài niệm VHS', { sfx: true, desc: 'Băng từ cũ, nhấp nháy, cháy phim', style: 'chill', pattern: [2], calm: 2, trans: ['film-burn', 'fade-gray'], trProb: 0.6, trDur: 0.4, packs: [['flicker', 'kb-in'], ['flicker', 'kb-out']], lut: 'vintage', gfx: ['vhs', 'grain'], title: 'typewriter', kw: ['vhs', 'hoai niem', 'retro', 'xua'] }),
+  R('ink', 'Sơn loang mềm', { sfx: true, desc: 'Chuyển cảnh loang mực, lật trang, chuyển động lắc lư', style: 'chill', pattern: [2, 4], calm: 1, trans: ['ink', 'paint', 'page', 'diamond'], trProb: 0.9, trDur: 0.6, packs: [['kb-in'], ['sway'], ['kb-out']], lut: 'soft', title: 'blur-in', kw: ['son loang', 'loang', 'mem mai'] }),
   R('burst', 'Cắt dồn bùng nổ', { desc: 'Bốn cú cắt dồn rồi một đoạn giữ đứng hình', pattern: [1, 1, 1, 1, 4], trans: ['flash-zoom'], trProb: 0.25, trDur: 0.2, packs: [['hit-zoomout', 'hit-blur'], ['hit-zoom', 'hit-shake']], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['cat don', 'bung no', 'don dap'] }),
   R('slices', 'Lát cắt', { desc: 'Chuyển cảnh lát cắt, tách mượt, dồn hợp nhất', pattern: [1, 1, 2], trans: ['slice-zoom', 'split-smooth', 'merge-push', 'blinds'], trProb: 0.85, trDur: 0.3, packs: [['hit-zoom'], ['punch']], lut: 'clean', title: 'stroke-draw', kw: ['lat cat', 'tach muot'] }),
   R('neon', 'Neon đêm', { desc: 'Phát sáng neon, xoay zoom, màu lạnh', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open', 'light'], trProb: 0.7, trDur: 0.35, packs: [['glow', 'hit-zoom'], ['rgb-beat', 'zoom-bounce']], lut: 'cool', title: 'neon', kw: ['neon', 'den neon'] }),
   // ---- bộ công thức pha trộn nâng cao ----
   R('spinbeat', 'Xoay giật theo nhịp', { desc: 'Mỗi lần đổi ảnh xoay bật vào, nảy zoom theo phách, nháy nhẹ', pattern: [1, 1, 2], trans: ['zoom-spin', 'spin-left', 'spin-right'], trProb: 0.45, trDur: 0.25, packs: [['cut-spin', 'hit-zoom', 'hit-glow'], ['cut-spin', 'hit-shake', 'hit-blink'], ['cut-spin', 'heartbeat']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['xoay giat', 'xoay theo nhip', 'xoay'] }),
   R('swingbeat', 'Lắc lư nhún nhảy', { desc: 'Ảnh lắc lư qua lại theo phách, nảy đôi như nhịp tim, nháy sáng nhẹ', pattern: [2, 1, 1], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-spin'], trProb: 0.4, trDur: 0.25, packs: [['swing', 'heartbeat'], ['swing', 'hit-glow', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac lu', 'nhun nhay', 'dung dua'] }),
-  R('orbitdream', 'Xoay trôi mộng mơ', { desc: 'Ảnh xoay trôi chậm, phát sáng nháy nhẹ theo nhạc, chuyển cảnh mềm', style: 'chill', pattern: [4], calm: 1, trans: ['dissolve', 'light-leak', 'blur-dissolve', 'zoom-blur'], trProb: 0.85, trDur: 0.6, packs: [['orbit', 'hit-glow'], ['pull-back', 'glow'], ['orbit', 'drift']], lut: 'soft', title: 'script', kw: ['mong mo', 'xoay troi', 'lang man'] }),
+  R('orbitdream', 'Xoay trôi mộng mơ', { sfx: true, desc: 'Ảnh xoay trôi chậm, phát sáng nháy nhẹ theo nhạc, chuyển cảnh mềm', style: 'chill', pattern: [4], calm: 1, trans: ['dissolve', 'light-leak', 'blur-dissolve', 'zoom-blur'], trProb: 0.85, trDur: 0.6, packs: [['orbit', 'hit-glow'], ['pull-back', 'glow'], ['orbit', 'drift']], lut: 'soft', title: 'script', kw: ['mong mo', 'xoay troi', 'lang man'] }),
   R('heart', 'Nhịp tim', { desc: 'Ảnh nảy đôi “thình thịch” mỗi phách, tối viền, chớp sáng ở nhát mạnh', pattern: [2], calm: 2, trans: ['flash', 'dip-black'], trProb: 0.3, trDur: 0.2, packs: [['heartbeat', 'hit-glow'], ['heartbeat', 'hit-flash']], lut: 'warm', gfx: ['vignette'], title: 'slide-up', kw: ['nhip tim', 'thinh thich'] }),
   R('prism', 'Lăng kính', { desc: 'Viền màu lăng kính, tách màu và phóng mạnh theo nhát, chớp trắng', pattern: [1, 1, 2], trans: ['rgb-split', 'flash-zoom'], trProb: 0.45, trDur: 0.2, packs: [['chroma', 'hit-zoomout', 'hit-rgb'], ['chroma', 'hit-zoom', 'hit-glow'], ['chroma', 'hit-shake']], peak: ['hit-flash', 'hit-blink'], lut: 'cool', title: 'glitch', kw: ['lang kinh', 'prism', 'mau sac'] }),
-  R('pullback', 'Kéo lùi điện ảnh', { desc: 'Mỗi ảnh mở ra bằng cú kéo lùi mượt, trôi chậm, hạt phim, chữ sang', style: 'chill', pattern: [2, 4], calm: 1, trans: ['fade-slow', 'blur-dissolve', 'smooth-left'], trProb: 0.75, trDur: 0.55, packs: [['pull-back', 'grain'], ['pull-back', 'drift-diag']], lut: 'cinema', gfx: ['vignette', 'grain'], title: 'cinematic', kw: ['keo lui', 'dien anh cham'] }),
+  R('pullback', 'Kéo lùi điện ảnh', { sfx: true, desc: 'Mỗi ảnh mở ra bằng cú kéo lùi mượt, trôi chậm, hạt phim, chữ sang', style: 'chill', pattern: [2, 4], calm: 1, trans: ['fade-slow', 'blur-dissolve', 'smooth-left'], trProb: 0.75, trDur: 0.55, packs: [['pull-back', 'grain'], ['pull-back', 'drift-diag']], lut: 'cinema', gfx: ['vignette', 'grain'], title: 'cinematic', kw: ['keo lui', 'dien anh cham'] }),
   R('flashspin', 'Flash xoay', { desc: 'Cắt từng phách, xoay bật + chớp trắng ở mỗi lần đổi ảnh, xoay zoom chuyển cảnh', pattern: [1], calm: 2, trans: ['zoom-spin', 'flash'], trProb: 0.35, trDur: 0.2, packs: [['cut-spin', 'hit-flash'], ['cut-spin', 'hit-zoomout', 'hit-blink']], peak: ['hit-rgb'], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['flash xoay', 'xoay flash'] }),
-  R('diagdrift', 'Trôi chéo nháy nhẹ', { desc: 'Ảnh trôi chéo nhẹ nhàng, phát sáng nháy theo nhạc, chuyển cảnh lướt', style: 'chill', pattern: [2], calm: 2, trans: ['smooth-left', 'smooth-up', 'slide-left', 'light-leak'], trProb: 0.8, trDur: 0.45, packs: [['drift-diag', 'hit-glow'], ['drift-diag', 'glow']], order: 'alt', lut: 'warm', title: 'blur-in', kw: ['troi cheo', 'nhay nhe', 'troi nhe'] }),
+  R('diagdrift', 'Trôi chéo nháy nhẹ', { sfx: true, desc: 'Ảnh trôi chéo nhẹ nhàng, phát sáng nháy theo nhạc, chuyển cảnh lướt', style: 'chill', pattern: [2], calm: 2, trans: ['smooth-left', 'smooth-up', 'slide-left', 'light-leak'], trProb: 0.8, trDur: 0.45, packs: [['drift-diag', 'hit-glow'], ['drift-diag', 'glow']], order: 'alt', lut: 'warm', title: 'blur-in', kw: ['troi cheo', 'nhay nhe', 'troi nhe'] }),
   R('bounce', 'Nảy dồn ba nhịp', { desc: 'Ba cú cắt dồn rồi giữ, nảy zoom + rung + phát sáng, viền màu nhẹ', pattern: [1, 1, 1, 2, 2], trans: ['whip-blur-up', 'zoom-blur'], trProb: 0.35, trDur: 0.22, packs: [['hit-zoom', 'hit-shake', 'chroma'], ['hit-zoomout', 'hit-glow'], ['heartbeat', 'hit-blink']], lut: 'vivid', title: 'word-pop', kw: ['nay don', 'ba nhip'] }),
   R('cinebeat', 'Điện ảnh đập nhịp', { desc: 'Màu điện ảnh, kéo lùi mượt xen nháy tối sáng theo nhát mạnh, chuyển cảnh tối', pattern: [2, 1, 1], trans: ['dip-black', 'blur-dissolve'], trProb: 0.4, trDur: 0.3, packs: [['pull-back', 'hit-blink'], ['orbit', 'hit-glow'], ['cut-spin', 'hit-zoom']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh dap', 'cinematic beat'] }),
   R('glowpop', 'Phát sáng bật nảy', { desc: 'Ảnh bừng sáng và nảy theo từng nhát nhạc, lắc nhẹ, rò sáng ấm', pattern: [1, 2], trans: ['light-leak', 'flash'], trProb: 0.5, trDur: 0.3, packs: [['glow', 'heartbeat', 'hit-glow'], ['swing', 'hit-glow', 'hit-zoom']], lut: 'warm', title: 'neon', kw: ['phat sang', 'bung sang', 'glow'] }),
+  // ---- hiệu ứng cao cấp ----
+  R('stripscroll', 'Dải ảnh chạy theo nhịp', { desc: 'Ảnh chia ô chạy nối nhau lên / xuống theo từng nhát nhạc, xen ảnh to phóng mạnh', pattern: [2], calm: 2, trans: ['whip-blur-up', 'slide-up'], trProb: 0.4, trDur: 0.25, packs: [['grid3', 'hit-glow'], ['hit-zoomout', 'hit-flash'], ['mirror2', 'hit-glow'], ['hit-zoom', 'radial-blur']], order: 'alt', photo: true, lut: 'vivid', title: 'word-pop', kw: ['chia o', 'dai anh', 'o chay', 'nhieu o'] }),
+  R('radialburst', 'Lao tốc độ', { desc: 'Mỗi nhát nhạc ảnh lao vào với vệt mờ tốc độ, xoay bật, chớp sáng', pattern: [1, 1, 2], trans: ['zoom-blur', 'flash-zoom', 'zoom-spin'], trProb: 0.55, trDur: 0.22, packs: [['radial-blur', 'hit-zoomout'], ['radial-blur', 'cut-spin', 'hit-glow'], ['radial-blur', 'hit-zoom', 'hit-blink']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['lao toc do', 'toc do', 'speed', 'lao vao'] }),
+  R('shutterbeat', 'Màn trập nhịp', { desc: 'Màn trập đóng mở theo nhát nhạc như máy ảnh, nảy zoom, tách màu nhẹ', pattern: [1, 2], trans: ['blinds', 'dip-black'], trProb: 0.45, trDur: 0.25, packs: [['shutter', 'hit-zoom'], ['shutter', 'chroma', 'hit-zoomout']], lut: 'cinema', gfx: ['vignette'], title: 'slide-up', kw: ['man trap', 'may anh', 'chup anh'] }),
+  R('kaleido', 'Kính vạn hoa', { desc: 'Ảnh nhân 4 góc soi gương như kính vạn hoa, xoay nhẹ và nháy sáng theo nhịp, xen ảnh to', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open'], trProb: 0.55, trDur: 0.3, packs: [['kaleido', 'orbit', 'hit-glow'], ['hit-zoomout', 'hit-flash'], ['kaleido', 'heartbeat']], order: 'alt', photo: true, lut: 'warm', title: 'neon', kw: ['kinh van hoa', 'kaleido', 'soi guong'] }),
 ];
 const BY = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
@@ -1166,7 +1173,10 @@ function planSfx(slots, music, win, opts) {
   const out = [];
   const rel = (t) => +(t - win.start).toFixed(3);
   const period = music.beatPeriod || 0.5;
+  // kiểu giật theo nhạc (CapCut) không chèn tiếng chuyển cảnh — lẫn với nhạc rất khó nghe; chỉ công thức êm mới có
+  const quiet = (s) => { const r = s && s.recipe && REC.BY[s.recipe]; return !!(r && !r.sfx); };
   slots.forEach((s, k) => {
+    if (quiet(s)) return;
     const tr = s.transitionIn;
     if (k > 0 && tr && tr.type !== 'cut') {
       const def = S.TRANSITIONS[tr.type];
@@ -1178,6 +1188,7 @@ function planSfx(slots, music, win, opts) {
   // tiếng dồn (riser) kết thúc đúng đầu drop/điệp khúc sau đoạn dồn
   for (const sec of music.sections) {
     if (sec.label !== 'build') continue;
+    if (slots.some((s) => quiet(s) && s.t0 < sec.end + 0.5 && s.t0 + s.dur > sec.end - 0.5)) continue;
     const next = music.sections.find((q) => Math.abs(q.start - sec.end) < 0.05);
     if (!next || next.start <= win.start + 1 || next.start > win.end) continue;
     const len = Math.min(sec.end - Math.max(sec.start, win.start), period * 8);
@@ -1417,10 +1428,13 @@ const EFFECTS = {
   'orbit': '☁ Xoay trôi chậm',
   'pull-back': '☁ Kéo lùi điện ảnh',
   'drift-diag': '☁ Trôi chéo',
+  'shutter': '⚡ Màn trập đóng mở theo nhát',
+  'radial-blur': '⚡ Mờ lao vào tâm theo nhát',
+  'kaleido': '⚡ Kính vạn hoa 4 góc',
   'zoom3d': '⚡ Zoom 3D lao sâu',
   'pan-film': '☁ Lướt ngang như cuộn phim',
-  'grid3': '⚡ Chia ba ô',
-  'mirror2': '⚡ Nhân đôi gương',
+  'grid3': '⚡ Dải 3 ô chạy lên theo nhịp',
+  'mirror2': '⚡ Dải 2 ô chạy xuống (lật gương)',
   'frame-in': '☁ Ảnh lồng khung trắng',
   'zoom-bounce': '⚡ Nảy zoom theo nhịp',
   strobe: '⚡ Nhấp nháy theo nhịp',
@@ -2574,6 +2588,7 @@ uniform vec4 aP1, bP1; // sáng thêm, tách màu (px), đen trắng, âm bản
 uniform vec4 aP2, bP2; // mờ (lod), bố cục, kiểu khung (0 cắt 1 nền mờ 2 viền đen), có lớp
 uniform vec4 aP3, bP3; // lut (chỉ số, -1 = không), sáng, tương phản, độ rực
 uniform vec4 aP4, bP4; // hướng mờ x, hướng mờ y, phát sáng, nhiễu
+uniform vec4 aP5, bP5; // cuộn dải ô, màn trập, mờ lao tâm, (dự trữ)
 uniform int uT; uniform float uQ; uniform float uOv; // kiểu chuyển cảnh, tiến độ 0→1, vệt sáng
 uniform vec4 uG; // vignette, grain, vhs, letterbox(tỉ lệ)
 uniform float uTime, uNL;
@@ -2586,15 +2601,20 @@ vec3 lutc(vec3 c, float idx){
   return mix(texture(tLut,q0).rgb, texture(tLut,q1).rgb, b-b0);
 }
 vec2 xf(vec3 r0, vec3 r1, vec2 p){ return vec2(dot(r0, vec3(p,1.0)), dot(r1, vec3(p,1.0))); }
-// chia ô: mỗi ô hiện TRỌN khung hình (thu nhỏ vừa ô), phần thừa là nền mờ -> không bao giờ mất mặt
-vec3 remap(vec2 p, float lay){
-  bool land = uRes.x > uRes.y; float n = lay < 1.5 ? 3.0 : 2.0;
+// chia ô: mỗi ô hiện TRỌN khung hình (thu nhỏ vừa ô), phần thừa là nền mờ -> không bao giờ mất mặt.
+// sc: độ cuộn (tính theo số ô) -> các ô chạy nối nhau lên / xuống theo nhịp
+vec3 remap(vec2 p, float lay, float sc){
+  bool land = uRes.x > uRes.y;
+  if (lay > 3.5 && lay < 4.5) { vec2 q = 0.22 + abs(p - 0.5)*1.5; return vec3(q, 1.0); } // kính vạn hoa: 4 góc soi gương qua tâm
   if (lay < 0.5 || lay > 2.5) return vec3(p, 1.0);
+  float n = lay < 1.5 ? 3.0 : 2.0; float dir = lay < 1.5 ? 1.0 : -1.0;
   vec2 q; float inside;
-  if (!land) { float y = fract(p.y*n); float w = 1.0/n; float x0 = 0.5 - w*0.5; q = vec2((p.x - x0)/w, y); inside = step(x0, p.x)*step(p.x, x0 + w);
-    if (lay > 1.5 && p.y > 0.5) q.x = 1.0 - q.x; }
-  else { float x = fract(p.x*n); float h = 1.0/n; float y0 = 0.5 - h*0.5; q = vec2(x, (p.y - y0)/h); inside = step(y0, p.y)*step(p.y, y0 + h);
-    if (lay > 1.5 && p.x > 0.5) q.x = 1.0 - q.x; }
+  // phóng ×1.45 trong ô, giữ phần trên của ảnh (nơi thường có mặt người), cắt bớt phần dưới
+  float Zc = 1.45;
+  if (!land) { float yy = p.y*n + sc*dir; float ci = floor(yy); float y = fract(yy); float w = min(1.0, Zc/n); float x0 = 0.5 - w*0.5; q = vec2((p.x - x0)/w, y/Zc + 0.02); inside = step(x0, p.x)*step(p.x, x0 + w);
+    if (lay > 1.5 && mod(ci, 2.0) > 0.5) q.x = 1.0 - q.x; }
+  else { float xx = p.x*n + sc*dir; float ci = floor(xx); float x = fract(xx); float h = 1.0/n; float y0 = 0.5 - h*0.5; q = vec2(x, (p.y - y0)/h); inside = step(y0, p.y)*step(p.y, y0 + h);
+    if (lay > 1.5 && mod(ci, 2.0) > 0.5) q.x = 1.0 - q.x; }
   return vec3(q, inside);
 }
 vec3 samp(sampler2D t, vec2 s, float lod, float rgb, vec2 dir){
@@ -2602,23 +2622,30 @@ vec3 samp(sampler2D t, vec2 s, float lod, float rgb, vec2 dir){
   if (dir.x + dir.y > 0.0) { vec3 a = vec3(0.0); for (int i=-4;i<=4;i++){ a += textureLod(t, s + vec2(dir.x, dir.y)*float(i)*0.012, lod).rgb; } return a/9.0; }
   return textureLod(t, s, lod).rgb;
 }
-vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec2 p){
+vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec4 P5, vec2 p){
   if (P2.w < 0.5) return vec3(0.0);
   float lay = P2.y; vec3 c;
-  if (lay > 2.5) { // lồng khung trắng
+  if (lay > 2.5 && lay < 3.5) { // lồng khung trắng
     vec2 d = abs(p-0.5); float bx = 0.39, by = 0.39; float bw = 0.022, bwy = 0.022*uRes.x/uRes.y;
     if (d.x < bx && d.y < by) { vec2 q = (p-0.5)/0.78+0.5; vec2 s = xf(M0,M1,q); c = samp(t, s, P2.x, P1.y, P4.xy); }
     else if (d.x < bx+bw && d.y < by+bwy) c = vec3(1.0);
     else { vec2 s = xf(N0,N1,p); c = textureLod(t, s, 6.0).rgb*0.78; }
   } else {
-    vec3 rq = remap(p, lay); vec2 q = rq.xy; vec2 s = xf(M0,M1,q);
+    vec3 rq = remap(p, lay, P5.x); vec2 q = rq.xy; vec2 s = xf(M0,M1,q);
     bool inside = rq.z > 0.5 && s.x>=0.0 && s.y>=0.0 && s.x<=1.0 && s.y<=1.0;
     if (rq.z < 0.5) { vec2 sb = xf(N0,N1,p); c = textureLod(t, clamp(sb,0.0,1.0), 6.5).rgb*0.7; }
-    else if (inside) c = samp(t, s, P2.x, P1.y, P4.xy);
+    else if (inside) {
+      if (P5.z > 0.0) { // mờ lao vào tâm (zoom blur)
+        vec2 cc = xf(M0,M1,vec2(0.5)); vec3 a = vec3(0.0);
+        for (int k=0;k<10;k++){ float f = 1.0 - P5.z*float(k)/10.0; a += textureLod(t, cc + (s-cc)*f, P2.x).rgb; }
+        c = a/10.0;
+      } else c = samp(t, s, P2.x, P1.y, P4.xy);
+    }
     else if (P2.z > 0.5 && P2.z < 1.5) { vec2 sb = xf(N0,N1,q); c = textureLod(t, clamp(sb,0.0,1.0), 6.5).rgb*0.85; }
     else c = vec3(0.0);
   }
   if (P4.z > 0.0) { vec2 s2 = xf(M0,M1,p); c = 1.0-(1.0-c)*(1.0-textureLod(t, s2, 4.0).rgb*P4.z); }
+  if (P5.y > 0.0) { float bnd = fract(p.y*5.0); if (bnd < P5.y*0.5 || bnd > 1.0 - P5.y*0.5) c = vec3(0.0); } // màn trập
   c = lutc(c, P3.x);
   c = (c - 0.5)*(1.0+P3.z) + 0.5 + P3.y;
   float y = dot(c, vec3(0.2126,0.7152,0.0722)); c = mix(vec3(y), c, 1.0+P3.w);
@@ -2639,10 +2666,10 @@ void main(){
   if (uT==15) { pa = vec2((p.x-0.5)/max(0.001,1.0-q)+0.5, p.y); pb = vec2((p.x-0.5)/max(0.001,q)+0.5, p.y); }
   if (uT==20) { pa = (p-0.5)/(1.0+q*0.8)+0.5; }
   if (uT==14) { float n = mix(1.0, 60.0, 1.0-abs(q*2.0-1.0)); vec2 g = uRes/max(1.0, 64.0/n); pa = (floor(p*g)+0.5)/g; pb = pa; }
-  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4, pa);
+  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5, pa);
   if (uT < 0) { o = vec4(A,1.0); }
   else {
-    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4, pb);
+    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4,bP5, pb);
     float m = q;
     if (uT==1) { vec3 k = q<0.5 ? A*(1.0-q*2.0) : B*(q*2.0-1.0); o = vec4(k,1.0); }
     else if (uT==2) { vec3 k = q<0.5 ? mix(A, vec3(1.0), q*2.0) : mix(vec3(1.0), B, q*2.0-1.0); o = vec4(k,1.0); }
@@ -2713,7 +2740,7 @@ void main(){
     }
     const setL = (k, L) => {
       gl.uniform3fv(U[k + 'M0'], L.M0); gl.uniform3fv(U[k + 'M1'], L.M1); gl.uniform3fv(U[k + 'N0'], L.N0); gl.uniform3fv(U[k + 'N1'], L.N1);
-      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4);
+      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4); gl.uniform4fv(U[k + 'P5'], L.P5 || [0, 0, 0, 0]);
     };
     function draw(fr) {
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -2727,7 +2754,7 @@ void main(){
     }
     return { draw, gl };
   }
-  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0] };
+  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0], P5: [0, 0, 0, 0] };
 
   // ---------- tính tham số của một lớp tại thời điểm ----------
   const ex = Math.exp;
@@ -2838,14 +2865,27 @@ void main(){
     let glow = fx.has('glow') ? 0.45 : 0;
     if (fx.has('hit-glow')) { const gsum = hits.reduce((a, h) => a + (t >= h.t ? (0.6 + 0.4 * h.s) * ex(-(t - h.t) * 6) : 0), 0); bright += 0.13 * Math.min(1.5, gsum); glow = Math.max(glow, Math.min(0.75, 0.55 * gsum)); }
     if (fx.has('chroma')) rgb += W / 200;
-    const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : 0;
+    const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : fx.has('kaleido') ? 4 : 0;
+    // dải ô chạy nối nhau: mỗi nhát nhạc trượt một ô, có gia tốc mượt
+    let scroll = 0;
+    if (layout === 1 || layout === 2) {
+      const hs = hits.length ? hits : [{ t: o.hIn, s: 0.7 }]; let k = 0, last = null;
+      for (const h of hs) if (t >= h.t) { k++; last = h; }
+      if (last) { const f = Math.min(1, (t - last.t) / Math.max(0.12, Math.min(0.35, Pp * 0.6))); scroll = k - 1 + (1 - Math.pow(1 - f, 3)); }
+      scroll += 0.15 * t / Pp; // trôi nhẹ liên tục giữa các nhát
+    }
+    // màn trập đóng mở ở mỗi nhát; mờ lao vào tâm ở mỗi nhát
+    let shutter = 0, radial = 0;
+    if (fx.has('shutter')) hits.forEach((h) => { if (t >= h.t && t < h.t + 0.18) shutter = Math.max(shutter, Math.sin(Math.PI * (t - h.t) / 0.18)); });
+    if (fx.has('radial-blur')) radial = Math.min(0.35, hits.reduce((a, h) => a + (t >= h.t ? 0.32 * ex(-(t - h.t) * 9) : 0), 0));
+    if (o.eIn && o.eIn.zoom && fx.has('radial-blur')) radial = Math.max(radial, 0.3 * rin);
     const lutName = c.lut || o.globalLut;
     const li = lutName && lutName !== 'none' ? LUT_NAMES.indexOf(lutName) : -1;
     const g = c.grade || {};
     return {
       M0: M.M0, M1: M.M1, N0: N.M0, N1: N.M1,
       P1: [bright, rgb, bw, neg], P2: [blur, layout, mode === 'blur' ? 1 : mode === 'fit' ? 2 : 0, 1],
-      P3: [li, +g.b || 0, +g.c || 0, +g.s || 0], P4: [bdx, bdy, glow, noise], fx,
+      P3: [li, +g.b || 0, +g.c || 0, +g.s || 0], P4: [bdx, bdy, glow, noise], P5: [scroll, shutter, radial, 0], fx,
     };
   }
   return { make, layerParams, TCODE, XCODE, LUT_NAMES };
@@ -3522,7 +3562,10 @@ function bind() {
   document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dragover'); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
   $$('#libTabs .tab').forEach((t) => (t.onclick = () => libTab(t.dataset.t)));
   $('#selPlatform').onchange = (e) => { st.settings.platform = e.target.value; layout(); if (st.plan) build(false); };
-  $('#selDur').onchange = (e) => { st.settings.duration = +e.target.value; };
+  $('#selDurM').innerHTML = $('#selDur').innerHTML.replace(/ giây/g, 's').replace('Cả bài', 'Cả bài');
+  $('#selDurM').value = $('#selDur').value;
+  $('#selDur').onchange = (e) => { st.settings.duration = +e.target.value; $('#selDurM').value = e.target.value; durChanged(); };
+  $('#selDurM').onchange = (e) => { st.settings.duration = +e.target.value; $('#selDur').value = e.target.value; durChanged(); };
   $('#selRecipe').onchange = (e) => { st.recipe = e.target.value; if (st.plan) build(false); };
   $('#selGenre').onchange = (e) => { st.genre = e.target.value; showIntent(); };
   const pr = $('#prompt'); let ht = null;
@@ -3760,6 +3803,23 @@ async function build(variant) {
   } catch (e) { console.error(e); toast('Lỗi: ' + e.message, true); }
   finally { building = false; $('#bBuild').disabled = false; $('#bBuild span').textContent = st.plan ? 'Tạo lại' : 'Tạo video'; }
 }
+// đổi độ dài: nếu đã có video thì kéo đoạn nhạc theo độ dài mới (giữ điểm bắt đầu, khớp phách mạnh), bấm Tạo để dựng lại
+function durChanged() {
+  if (!st.music) return;
+  const d = st.settings.duration, M = st.music.duration;
+  const a0 = st.musicRange ? st.musicRange.a : (st.plan ? st.plan.music.start : 0);
+  if (!st.plan && !st.musicRange) return;
+  if (!d) { st.musicRange = { a: 0, b: M }; }
+  else {
+    let a = Math.max(0, Math.min(a0, M - d)), b = Math.min(M, a + d);
+    const db = (st.music.downbeats || []).filter((t) => Math.abs(t - b) < 1.2);
+    if (db.length) b = db.reduce((x, y) => (Math.abs(y - (a + d)) < Math.abs(x - (a + d)) ? y : x));
+    st.musicRange = { a, b };
+  }
+  TL.draw(); renderMusicTab(); rangeChanged(false);
+  toast('Độ dài ' + (d ? d + ' giây' : 'cả bài') + ' · bấm ✨ Tạo video để dựng lại');
+}
+
 function rangeChanged(final) {
   const r = st.musicRange, p = st.plan;
   const diff = p && r && (Math.abs(r.a - p.music.start) > 0.05 || Math.abs(r.b - p.music.end) > 0.05);
@@ -3861,7 +3921,7 @@ function globalSettings() {
     el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Màu chung'), lut),
     el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Hiệu ứng toàn video'), gfx),
     el('div', { class: 'grp' }, sl('Tiếng gốc', 0, 1, 0.05, st.settings.origAudio, (v) => Math.round(v * 100) + '%', null, (v) => { st.settings.origAudio = v; if (st.plan) commit(() => { st.plan.slots.forEach((x) => { if (x.clip.hasAudio && !x.velocity) x.audio.orig = v; }); }, false); }),
-      el('label', { class: 'row small', style: 'margin-top:6px' }, sfx, 'Tiếng hiệu ứng ở chuyển cảnh'), el('label', { class: 'row small', style: 'margin-top:6px' }, clipCb, 'Hiểu nội dung ảnh bằng AI (tải mô hình 1 lần)')));
+      el('label', { class: 'row small', style: 'margin-top:6px' }, sfx, 'Tiếng hiệu ứng ở chuyển cảnh (chỉ kiểu êm, kiểu giật theo nhạc không chèn)'), el('label', { class: 'row small', style: 'margin-top:6px' }, clipCb, 'Hiểu nội dung ảnh bằng AI (tải mô hình 1 lần)')));
   return w;
 }
 function slotPanel(b, i) {
@@ -4053,7 +4113,7 @@ async function loadProject(pj) {
   }
   Object.assign(st, { prompt: pj.prompt || '', genre: pj.genre || 'auto', recipe: pj.recipe || 'auto', mixRecipes: pj.mixRecipes !== false, seed: pj.seed || 1 });
   Object.assign(st.settings, pj.settings || {});
-  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; $('#selPlatform').value = st.settings.platform; $('#selDur').value = String(st.settings.duration);
+  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; $('#selPlatform').value = st.settings.platform; $('#selDur').value = String(st.settings.duration); $('#selDurM').value = String(st.settings.duration);
   PLAY.setMedia(st.media); rebuildShots(); renderLib(); pump();
   const mf = await DB.get('music');
   if (mf) {
