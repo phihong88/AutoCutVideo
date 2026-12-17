@@ -2987,10 +2987,7 @@ const AN = (() => {
 
   // Nhạc: giải mã bằng trình duyệt rồi dùng đúng bộ phân tích của bản Windows
   async function analyzeMusic(file) {
-    const ab = await file.arrayBuffer();
-    let buffer;
-    try { buffer = await ctx().decodeAudioData(ab); }
-    catch (e) { throw new Error('Không đọc được âm thanh trong file này (định dạng chưa hỗ trợ hoặc video không có tiếng)'); }
+    const buffer = await decodeAny(file);
     const x = await resampleMono(buffer, MUS.SR);
     if (x.length < MUS.SR * 2) throw new Error('Bài nhạc quá ngắn');
     const a = MUS.analyzeSignal(x);
@@ -2998,10 +2995,81 @@ const AN = (() => {
   }
   // phân tích nhạc từ bộ đệm đã giải mã (chỉ chạy khi dựng tự động)
   async function analyzeBuffer(buffer) { const x = await resampleMono(buffer, MUS.SR); if (x.length < MUS.SR * 2) throw new Error('Bài nhạc quá ngắn'); return MUS.analyzeSignal(x); }
+  // ---- giải mã âm thanh mọi định dạng: trình duyệt → bộ tách MOV/MP4 + giải mã WebCodecs → (bản cài) FFmpeg ----
+  const NO_AUDIO = 'Không đọc được âm thanh trong file này (video không có tiếng hoặc định dạng chưa hỗ trợ)';
+  async function decodeAny(file) {
+    try { return await ctx().decodeAudioData(await file.arrayBuffer()); } catch (_) {}
+    try { const b = await mp4Audio(file); if (b) return b; } catch (e) { console.warn('mp4Audio', e); if (e && e.noAudio) throw new Error('Video này không có tiếng'); }
+    if (window.HVN && HVN.audioOf) {
+      try { const r = await HVN.audioOf(file); if (r && r.name) return await ctx().decodeAudioData(await (await fetch('app://hv/proxy/' + r.name)).arrayBuffer()); } catch (e) { console.warn('ffmpeg audio', e); }
+    }
+    throw new Error(NO_AUDIO);
+  }
+  // tìm AudioSpecificConfig trong hộp esds thuộc moov (đi theo cây hộp, không quét vào dữ liệu hình)
+  function esdsInMoov(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); const n = u8.length; let pos = 0, mo = -1, me = -1;
+    while (pos + 8 <= n) { let sz = dv.getUint32(pos); const ty = String.fromCharCode(u8[pos + 4], u8[pos + 5], u8[pos + 6], u8[pos + 7]); let hd = 8; if (sz === 1) { sz = Number(dv.getBigUint64(pos + 8)); hd = 16; } else if (sz === 0) sz = n - pos; if (sz < 8) break; if (ty === 'moov') { mo = pos + hd; me = pos + sz; break; } pos += sz; }
+    if (mo < 0) return undefined;
+    for (let i = mo; i < me - 4; i++) if (u8[i] === 0x65 && u8[i + 1] === 0x73 && u8[i + 2] === 0x64 && u8[i + 3] === 0x73) {
+      let p = i + 8; const end = i - 4 + dv.getUint32(i - 4);
+      const len = () => { let v = 0, k = 0; while (k++ < 4) { const b = u8[p++]; v = (v << 7) | (b & 0x7f); if (!(b & 0x80)) break; } return v; };
+      while (p < end) { const tag = u8[p++]; const l = len();
+        if (tag === 3) { p += 2; const fl = u8[p++]; if (fl & 0x80) p += 2; if (fl & 0x40) p += 1 + u8[p]; if (fl & 0x20) p += 2; continue; }
+        if (tag === 4) { p += 13; continue; }
+        if (tag === 5) return u8.slice(p, p + l);
+        p += l; }
+      return undefined;
+    }
+    return undefined;
+  }
+  // tách luồng tiếng trong MOV/MP4 (video iPhone…) rồi giải mã bằng AudioDecoder; PCM thì đọc thẳng
+  async function mp4Audio(file) {
+    if (!window.MP4Box) return null;
+    const ab = await file.arrayBuffer(); ab.fileStart = 0;
+    const mp = MP4Box.createFile(false); let info = null; mp.onReady = (i) => { info = i; }; mp.onError = () => {};
+    mp.appendBuffer(ab); mp.flush();
+    if (!info) return null;
+    const PCM = ['sowt', 'twos', 'lpcm', 'in24', 'in32', 'fl32', 'ipcm'];
+    const at = (info.audioTracks && info.audioTracks[0]) || info.tracks.find((t) => PCM.includes(t.codec)); if (!at) { const e = new Error('no audio'); e.noAudio = true; throw e; }
+    if (!at.audio || !at.audio.channel_count) { // mô tả tiếng QuickTime chưa được đọc: tự đọc số kênh, bit, tần số
+      const e0 = mp.getTrackById(at.id).mdia.minf.stbl.stsd.entries[0]; const d0 = e0.data || []; let o = 16; if (!(d0[o] === 0 && d0[o + 1] >= 1 && d0[o + 1] <= 8)) o = 8;
+      const chn = (d0[o] << 8) | d0[o + 1], bits = (d0[o + 2] << 8) | d0[o + 3], srt = ((d0[o + 8] << 8) | d0[o + 9]) || 48000;
+      at.audio = { sample_rate: e0.samplerate || srt, channel_count: e0.channel_count || chn || 2, sample_size: e0.samplesize || bits || 16 };
+    }
+    const trak = mp.getTrackById(at.id); const entry = trak.mdia.minf.stbl.stsd.entries[0]; const typ = entry.type;
+    const sr = at.audio.sample_rate, ch = Math.max(1, Math.min(2, at.audio.channel_count)); const src = new Uint8Array(ab);
+    const S = trak.samples; const outs = Array.from({ length: ch }, () => []); let total = 0;
+    if (PCM.includes(typ)) {
+      const nch = at.audio.channel_count, bits = typ === 'in24' ? 24 : typ === 'in32' || typ === 'fl32' ? 32 : (at.audio.sample_size || 16);
+      const le = typ === 'sowt' || typ === 'lpcm'; const bps = bits / 8, fr = nch * bps;
+      let nb = 0; for (const q of S) nb += q.size; const N = Math.floor(nb / fr); const pl = Array.from({ length: ch }, () => new Float32Array(N)); const dv = new DataView(src.buffer);
+      let w = 0; for (const q of S) { const n = Math.floor(q.size / fr);
+        for (let i = 0; i < n && w < N; i++, w++) for (let c = 0; c < ch; c++) { const o2 = q.offset + i * fr + Math.min(c, nch - 1) * bps; let v;
+          if (typ === 'fl32') v = dv.getFloat32(o2, false); else if (bits === 16) v = dv.getInt16(o2, le) / 32768; else if (bits === 24) { const b0 = src[o2], b1 = src[o2 + 1], b2 = src[o2 + 2]; let x = le ? b0 | (b1 << 8) | (b2 << 16) : (b0 << 16) | (b1 << 8) | b2; if (x & 0x800000) x -= 0x1000000; v = x / 8388608; } else v = dv.getInt32(o2, le) / 2147483648;
+          pl[c][w] = v; } }
+      pl.forEach((a, c) => outs[c].push(a.subarray(0, w))); total = w;
+    } else {
+      if (!window.AudioDecoder) return null;
+      let desc; try { desc = entry.esds.esd.descs[0].descs[0].data; } catch (_) {}
+      if (!desc) desc = esdsInMoov(src); // MOV QuickTime: esds nằm trong hộp 'wave', bộ tách không đọc tới
+      let codec = at.codec; if (codec === 'mp4a' && desc && desc.length) codec = 'mp4a.40.' + (desc[0] >> 3 === 31 ? 32 + ((desc[0] & 7) << 3 | desc[1] >> 5) : desc[0] >> 3);
+      const cfg = { codec, sampleRate: sr, numberOfChannels: at.audio.channel_count, description: desc };
+      if (!(await AudioDecoder.isConfigSupported(cfg)).supported) return null;
+      await new Promise((res, rej) => {
+        const dec = new AudioDecoder({ output: (d) => { const n = d.numberOfFrames; for (let c = 0; c < ch; c++) { const a = new Float32Array(n); try { d.copyTo(a, { planeIndex: Math.min(c, d.numberOfChannels - 1), format: 'f32-planar' }); } catch (_) {} outs[c].push(a); } total += n; d.close(); }, error: rej });
+        dec.configure(cfg);
+        for (const s of S) dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(s.cts / s.timescale * 1e6), duration: Math.round(s.duration / s.timescale * 1e6), data: src.subarray(s.offset, s.offset + s.size) }));
+        dec.flush().then(() => { dec.close(); res(); }, rej);
+      });
+    }
+    if (!total) return null;
+    const buf = ctx().createBuffer(ch, total, sr);
+    for (let c = 0; c < ch; c++) { let o = 0; const dst = buf.getChannelData(c); for (const a of outs[c]) { dst.set(a, o); o += a.length; } }
+    return buf;
+  }
   // đọc nhanh: chỉ giải mã để nghe + dạng sóng, chưa phân tích nhịp
   async function decodeMusic(file) {
-    let buffer; try { buffer = await ctx().decodeAudioData(await file.arrayBuffer()); }
-    catch (e) { throw new Error('Không đọc được âm thanh trong file này (định dạng chưa hỗ trợ hoặc video không có tiếng)'); }
+    const buffer = await decodeAny(file);
     const d = buffer.getChannelData(0), W = 1200, step = Math.max(1, Math.floor(d.length / W)), wf = [];
     for (let i = 0; i < W && i * step < d.length; i++) { let m = 0; for (let j = i * step; j < Math.min(d.length, (i + 1) * step); j += 16) m = Math.max(m, Math.abs(d[j])); wf.push(+m.toFixed(3)); }
     const D = buffer.duration;
@@ -3176,7 +3244,7 @@ const AN = (() => {
 
   async function audioOf(file) {
     if (file.size > 500e6) return null;
-    try { const buf = await ctx().decodeAudioData(await file.arrayBuffer()); return await resampleMono(buf, 16000); } catch (_) { return null; }
+    try { const buf = await decodeAny(file); return await resampleMono(buf, 16000); } catch (_) { return null; }
   }
 
   function merge(list) { // gộp nhiều khung: lấy trung vị tâm, hộp bao chung
@@ -5347,7 +5415,7 @@ async function probeMedia(m) {
   let r = await tryLoad(m.url);
   // bản Windows: video máy chưa giải mã được (HEVC, ProRes…) → chuyển sang H.264 một lần rồi dùng như bình thường
   if (!r.ok && window.HVN && HVN.proxy) {
-    const src = HVN.pathOf(m.file);
+    let src = HVN.pathOf(m.file); if (!src && HVN.temp) { try { src = await HVN.temp(m.file); } catch (_) {} }
     if (src) {
       m.conv = 0.001; renderLib();
       const px = await HVN.proxy(src, (q) => { m.conv = Math.max(0.001, q); renderLib(); });
@@ -5357,7 +5425,7 @@ async function probeMedia(m) {
       r = await tryLoad(m.url);
     }
   }
-  if (!r.ok) throw (r.err || new Error('Máy chưa giải mã được video này'));
+  if (!r.ok) throw new Error(window.HVN ? 'Không đọc được video này' : /\.(mov|hevc|heic)$/i.test(m.name) ? 'Trình duyệt này chưa đọc được video HEVC (.MOV iPhone). Hãy dùng bản cài Windows (tự chuyển đổi), hoặc trên iPhone chọn Cài đặt › Camera › Định dạng › Tương thích nhất' : 'Trình duyệt này chưa đọc được định dạng video này');
   m.w = r.w; m.h = r.h; m.duration = r.dur || 5;
   m.shots = [Object.assign(base, { start: 0, end: m.duration, width: m.w, height: m.h, thumb: r.thumb, hasAudio: true })];
 }
