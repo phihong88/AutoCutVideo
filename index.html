@@ -195,6 +195,9 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 #empty .ec { border: 0; padding: 10px; } #empty .ec b { font-weight: 600; color: var(--text2); font-size: 13.5px; }
 
 .row.small { flex-wrap: nowrap; align-items: center; } .row.small input[type=checkbox] { flex: none; }
+
+.fxt .chk { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+#libTabs .tab span:last-child { white-space: nowrap; font-size: 11px; }
 </style>
 </head>
 <body>
@@ -231,6 +234,7 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
       <div class="tab" data-t="music"><span data-ic="music"></span><span>Nhạc</span></div>
       <div class="tab" data-t="text"><span data-ic="text"></span><span>Chữ</span></div>
       <div class="tab" data-t="fx"><span data-ic="fx"></span><span>Hiệu ứng</span></div>
+      <div class="tab" data-t="trans"><span data-ic="trans"></span><span>Chuyển cảnh</span></div>
     </div>
     <div class="tb" id="tbMedia">
       <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept="video/*,image/*,audio/*,.heic,.heif,.mkv,.mov,.m4v,.3gp,.ts,.mts,.webm,.m4a,.flac,.opus,.ogg,.wav,.aac,.amr,.wma,.avif,.webp" hidden><span data-ic="plus"></span><b>Thêm ảnh, video, nhạc</b><span>Kéo thả vào đây hoặc bấm để chọn</span></label>
@@ -240,6 +244,7 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
     <div class="tb hide" id="tbMusic"></div>
     <div class="tb hide" id="tbText"></div>
     <div class="tb hide" id="tbFx"></div>
+    <div class="tb hide" id="tbTrans"></div>
   </aside>
   <section id="center">
     <div id="stage">
@@ -271,6 +276,7 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
   <button data-m="music"><span data-ic="music"></span><span>Nhạc</span></button>
   <button data-m="text"><span data-ic="text"></span><span>Chữ</span></button>
   <button data-m="fx"><span data-ic="fx"></span><span>Hiệu ứng</span></button>
+  <button data-m="trans"><span data-ic="trans"></span><span>Chuyển cảnh</span></button>
   <button data-m="edit"><span data-ic="edit"></span><span>Chỉnh</span></button>
 </nav>
 <div id="modal"></div>
@@ -514,6 +520,7 @@ const RECIPES = [
   R('duoflash', 'Duotone', { desc: 'Mỗi nhát nhạc chớp sáng, phủ màu duotone xanh/hồng/tím, khối sáng loé, viền tách màu', pattern: [1, 1, 2], trans: ['flash', 'light', 'cut'], trProb: 0.35, trDur: 0.2, packs: [['duo-flash', 'chroma'], ['light-blocks', 'hit-zoom', 'chroma'], ['hit-negate', 'duo-flash'], ['hit-flash', 'chroma', 'hit-zoomout']], lut: 'cinema', title: 'word-pop', kw: ['duotone', 'chop mau', 'flash trang'] }),
   R('moodycine', 'Tâm trạng', { desc: 'Cảnh dài, chuyển động chậm, tông tối trầm, mờ chuyển động khi đổi cảnh, hạt phim', style: 'chill', pattern: [4, 8], calm: 1, trans: ['blur-dissolve', 'dip-black', 'zoom-blur'], trProb: 0.8, trDur: 0.6, packs: [['kb-in', 'breathe'], ['drift'], ['pull-back']], lut: 'moody', gfx: ['vignette', 'grain'], title: 'slide-up', kw: ['tam trang', 'sad', 'moody'] }),
   R('stackblend', 'Ghép đôi', { desc: 'Hai ảnh ghép trên – dưới, nối mềm như mây ở giữa, trôi chậm như mẫu Slow Chill', style: 'chill', pattern: [4], calm: 1, trans: ['blur-dissolve', 'dissolve'], trProb: 0.9, trDur: 0.7, packs: [['stack2', 'kb-in'], ['stack2', 'drift']], photo: true, lut: 'land-steppe', title: 'script', kw: ['ghep doi', 'slow chill', 'ghep anh'] }),
+  R('slicebeat', 'Ghép mảnh', { desc: 'Mỗi nhát nhạc hiện thêm một mảnh ảnh (dải dọc, dải ngang, 9 ô) đến khi ghép đủ, nền mờ tối', pattern: [4], calm: 1, trans: ['cut', 'flash'], trProb: 0.2, trDur: 0.15, packs: [['slice-v'], ['slice-h'], ['slice-9'], ['slice-alt', 'hit-zoom']], order: 'alt', photo: true, lut: 'cinema', title: 'kinetic', kw: ['ghep manh', 'cat 9 anh', 'cat manh', 'slice'] }),
 ];
 const BY = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
@@ -1558,6 +1565,10 @@ const EFFECTS = {
   'duo-flash': '🎨 Chớp màu duotone',
   'light-blocks': '⚡ Khối sáng chớp',
   'stack2': '☁ Ghép đôi ảnh mờ (trên/dưới)',
+  'slice-v': '⚡ Ghép mảnh dọc',
+  'slice-h': '⚡ Ghép mảnh ngang',
+  'slice-9': '⚡ Ghép 9 ô',
+  'slice-alt': '⚡ Ghép mảnh xen kẽ',
   'zoom3d': '⚡ Zoom 3D lao sâu',
   'pan-film': '☁ Lướt ngang như cuộn phim',
   'grid3': '⚡ Dải 3 ô chạy lên theo nhịp',
@@ -2538,6 +2549,7 @@ const IC_P = {
   palette: '<circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2a5.5 5.5 0 0 0 5.5-5.5C22 6 17.5 2 12 2z"/>',
   swap: '<path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>',
   frame: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  trans: '<rect x="2.5" y="6" width="7" height="12" rx="1.5"/><rect x="14.5" y="6" width="7" height="12" rx="1.5"/><path d="M10.5 12h3M12.5 10.5 14 12l-1.5 1.5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
   rebuild: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',
 };
@@ -2782,6 +2794,7 @@ uniform vec4 aP2, bP2; // mờ (lod), bố cục, kiểu khung (0 cắt 1 nền 
 uniform vec4 aP3, bP3; // lut (chỉ số, -1 = không), sáng, tương phản, độ rực
 uniform vec4 aP4, bP4; // hướng mờ x, hướng mờ y, phát sáng, nhiễu
 uniform vec4 aP5, bP5; // cuộn dải ô, màn trập, mờ lao tâm, (dự trữ)
+uniform vec4 aP9, bP9; // ghép mảnh: kiểu (1 dọc, 2 ngang, 3 lưới 9), số mảnh, tiến độ hiện, độ đậm khe
 uniform vec4 aP7, bP7; // thẻ ảnh bay (x, y, cỡ), xoắn
 uniform vec4 aP8, bP8; // khối sáng (hạt+độ mờ), bảng duotone, mức duotone, số ô lưới
 uniform vec4 aP6, bP6; // xoay sắc (rad), vị trí loang màu (-1 tắt), lut loang, kính mờ (vị trí*10 + độ mạnh)
@@ -2819,9 +2832,9 @@ vec3 samp(sampler2D t, vec2 s, float lod, float rgb, vec2 dir){
   if (dir.x + dir.y > 0.0) { vec3 a = vec3(0.0); for (int i=-4;i<=4;i++){ a += textureLod(t, s + vec2(dir.x, dir.y)*float(i)*0.012, lod).rgb; } return a/9.0; }
   return textureLod(t, s, lod).rgb;
 }
-vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec4 P5, vec4 P6, vec4 P7, vec4 P8, vec2 p){
+vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec4 P5, vec4 P6, vec4 P7, vec4 P8, vec4 P9, vec2 p){
   if (P2.w < 0.5) return vec3(0.0);
-  float lay = P2.y; vec3 c; float asp = uRes.x/uRes.y;
+  float lay = P2.y; vec3 c; float asp = uRes.x/uRes.y; vec2 p0 = p;
   // xoắn (swirl) đầu đoạn
   if (P7.w != 0.0) { vec2 d = p - 0.5; d.x *= asp; float r = length(d); float a = P7.w*pow(max(0.0, 1.0 - r*1.5), 2.0); float cs = cos(a), sn = sin(a); d = vec2(cs*d.x - sn*d.y, sn*d.x + cs*d.y); d.x /= asp; p = d + 0.5; }
   // lưới nhân bản (ô gạch lệch hàng, khe tối)
@@ -2874,6 +2887,18 @@ vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, ve
   c += P1.x;
   if (P1.w > 0.5) c = 1.0 - c;
   if (P4.w > 0.0) c += (hash(p*uRes + uTime*61.0)-0.5)*P4.w;
+  if (P9.x > 0.5) { // ghép mảnh theo nhịp: mảnh chưa tới là nền mờ tối, mảnh mới hiện từ mờ sang nét
+    float n = P9.y; float id; float e;
+    if (P9.x < 1.5) { id = floor(p0.x*n); e = abs(fract(p0.x*n) - 0.5)*2.0; }
+    else if (P9.x < 2.5) { id = floor(p0.y*n); e = abs(fract(p0.y*n) - 0.5)*2.0; }
+    else { vec2 g = floor(p0*3.0); float k = g.x + g.y*3.0; vec2 f2 = abs(fract(p0*3.0) - 0.5)*2.0; e = max(f2.x, f2.y);
+      // thứ tự hiện 9 ô: giữa → góc → cạnh
+      id = k == 4.0 ? 0.0 : k == 0.0 ? 1.0 : k == 8.0 ? 2.0 : k == 2.0 ? 3.0 : k == 6.0 ? 4.0 : k == 1.0 ? 5.0 : k == 7.0 ? 6.0 : k == 3.0 ? 7.0 : 8.0; }
+    float vis = clamp(P9.z - id, 0.0, 1.0); float sm = vis*vis*(3.0 - 2.0*vis);
+    vec2 sb = xf(M0,M1,p0); vec3 bg = textureLod(t, clamp(sb, 0.0, 1.0), 5.5).rgb*0.6;
+    c = mix(bg, c, sm) + vec3(0.22)*(sm*(1.0 - sm))*4.0*0.35;
+    float gw = 1.0 - smoothstep(0.955, 0.99, e); c *= mix(1.0, gw, P9.w);
+  }
   return clamp(c, 0.0, 1.0);
 }
 float tri(float x){ return clamp(x,0.0,1.0); }
@@ -2888,10 +2913,10 @@ void main(){
   if (uT==20) { pa = (p-0.5)/(1.0+q*0.8)+0.5; }
   if (uT==30) { pa = (p - vec2(0.5,0.27))*0.92 + 0.5; pb = (p - vec2(0.5,0.73))*0.92 + 0.5; } // ghép đôi: mỗi ảnh giữ chủ thể ở nửa của nó
   if (uT==14) { float n = mix(1.0, 60.0, 1.0-abs(q*2.0-1.0)); vec2 g = uRes/max(1.0, 64.0/n); pa = (floor(p*g)+0.5)/g; pb = pa; }
-  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5,aP6,aP7,aP8, pa);
+  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5,aP6,aP7,aP8,aP9, pa);
   if (uT < 0) { o = vec4(A,1.0); }
   else {
-    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4,bP5,bP6,bP7,bP8, pb);
+    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4,bP5,bP6,bP7,bP8,bP9, pb);
     float m = q;
     if (uT==1) { vec3 k = q<0.5 ? A*(1.0-q*2.0) : B*(q*2.0-1.0); o = vec4(k,1.0); }
     else if (uT==2) { vec3 k = q<0.5 ? mix(A, vec3(1.0), q*2.0) : mix(vec3(1.0), B, q*2.0-1.0); o = vec4(k,1.0); }
@@ -2963,7 +2988,7 @@ void main(){
     }
     const setL = (k, L) => {
       gl.uniform3fv(U[k + 'M0'], L.M0); gl.uniform3fv(U[k + 'M1'], L.M1); gl.uniform3fv(U[k + 'N0'], L.N0); gl.uniform3fv(U[k + 'N1'], L.N1);
-      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4); gl.uniform4fv(U[k + 'P5'], L.P5 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P6'], L.P6 || [0, -1, -1, 0]); gl.uniform4fv(U[k + 'P7'], L.P7 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P8'], L.P8 || [0, 0, 0, 0]);
+      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4); gl.uniform4fv(U[k + 'P5'], L.P5 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P6'], L.P6 || [0, -1, -1, 0]); gl.uniform4fv(U[k + 'P7'], L.P7 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P8'], L.P8 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P9'], L.P9 || [0, 0, 0, 0]);
     };
     let lastA = null, lastB = null;
     function draw(fr) {
@@ -2981,7 +3006,7 @@ void main(){
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lastA = lastB = null; });
     return { draw, gl, lost: () => gl.isContextLost(), reset: () => { lastA = lastB = null; } };
   }
-  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0], P5: [0, 0, 0, 0], P6: [0, -1, -1, 0], P7: [0, 0, 0, 0], P8: [0, 0, 0, 0] };
+  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0], P5: [0, 0, 0, 0], P6: [0, -1, -1, 0], P7: [0, 0, 0, 0], P8: [0, 0, 0, 0], P9: [0, 0, 0, 0] };
 
   // ---------- tính tham số của một lớp tại thời điểm ----------
   const ex = Math.exp;
@@ -3154,12 +3179,22 @@ void main(){
     if (fx.has('rgb-heavy') && lastH && t - lastH.t < 0.55) { const k = 1 - (t - lastH.t) / 0.55; rgb += W / 22 * (0.35 + 0.65 * k); g0s += 0.35 * k; noise += 0.05 * k; }
     if (fx.has('duo-flash') && lastH) { const dt = t - lastH.t; p8[1] = (kH + o.index) % 4; p8[2] = dt < 0.3 ? 0.88 : Math.max(0, 0.88 * (1 - (dt - 0.3) / 0.25)); bright += 0.22 * ex(-dt * 8); }
     if (fx.has('light-blocks') && lastH && t - lastH.t < 0.28) { p8[0] = (kH + o.index * 7 + 1) + Math.min(0.99, 0.75 * (1 - (t - lastH.t) / 0.28)); }
+    // ghép mảnh: mỗi phách hiện thêm một mảnh (đoạn ngắn thì dồn nhanh hơn), đủ mảnh giữ khe thêm một nhịp
+    let p9 = [0, 0, 0, 0];
+    const sl = fx.has('slice-v') ? 1 : fx.has('slice-h') ? 2 : fx.has('slice-9') ? 3 : fx.has('slice-alt') ? (o.index % 2 ? 2 : 1) : 0;
+    if (sl) {
+      const n = sl === 1 ? 4 : sl === 2 ? 3 : 9; const span = Math.max(0.3, L - o.hIn - 0.15);
+      const per = Math.min(Pp, span * 0.8 / n); const tt = t - o.hIn + 0.001; const k = Math.floor(tt / per); const f = Math.min(1, (tt - k * per) / Math.min(0.14, per * 0.7));
+      const rev = Math.min(n, k + f); const after = tt - n * per;
+      p9 = [sl, n, rev, after < 0 ? 1 : Math.max(0, 1 - after / Math.max(0.2, Pp))];
+      bright += 0.16 * (k < n ? pulse(tt - k * per, 10) : 0);
+    }
     if (fx.has('liquify')) { const per = Math.max(1.2, Pp * 4); const ph = ((t - o.hIn) % per + per) % per / per; const pos = -0.25 + ph * 1.6; liq = Math.max(0, Math.round((pos + 0.3) * 100)) + 0.5; }
     const g = c.grade || {};
     return {
       M0: M.M0, M1: M.M1, N0: N.M0, N1: N.M1,
       P1: [bright, rgb, bw, neg], P2: [blur, layout, mode === 'blur' ? 1 : mode === 'fit' ? 2 : 0, 1],
-      P3: [li, +g.b || 0, +g.c || 0, (+g.s || 0) + g0s], P4: [bdx, bdy, glow, noise], P5: [scroll, shutter, radial, 0], P6: [hue, swp, lut2, liq], P7: card, P8: p8, fx,
+      P3: [li, +g.b || 0, +g.c || 0, (+g.s || 0) + g0s], P4: [bdx, bdy, glow, noise], P5: [scroll, shutter, radial, 0], P6: [hue, swp, lut2, liq], P7: card, P8: p8, P9: p9, fx,
     };
   }
   return { make, layerParams, TCODE, XCODE, LUT_NAMES };
@@ -3462,7 +3497,12 @@ const TL = (() => {
         if (T.drag && T.drag.kind === 'slot' && T.drag.over === i && T.drag.from !== i) { g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; rr(g, x0 + 1, L.vid + 1, w - 2, L.vidH - 2, 4); g.stroke(); }
         if (w > 26) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x0 + 2, L.vid + L.vidH - 15, 18 + (s.velocity ? 12 : 0), 13); g.fillStyle = '#fff'; g.font = '10px system-ui'; g.fillText(String(i + 1) + (s.velocity ? ' ⏩' : ''), x0 + 5, L.vid + L.vidH - 5); }
         if (s.lockFx && w > 14) { g.fillStyle = '#1fd1c1'; g.beginPath(); g.arc(x0 + w - 7, L.vid + 7, 3.5, 0, 7); g.fill(); }
-        if (i > 0 && s.transitionIn.type !== 'cut') { g.fillStyle = '#d8d8dc'; g.save(); g.translate(x0, L.vid + L.vidH / 2); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore(); }
+        if (i > 0 && jVis(i)) { // nút chuyển cảnh giữa hai đoạn (bấm để chọn), như CapCut
+          const on = st.sel && st.sel.type === 'trans' && st.sel.k === i; const has = s.transitionIn.type !== 'cut'; const cy = L.vid + L.vidH / 2;
+          g.save(); g.translate(x0, cy); g.fillStyle = on ? '#1fd1c1' : has ? '#f2f2f3' : 'rgba(20,20,22,.85)'; g.strokeStyle = on ? '#1fd1c1' : 'rgba(255,255,255,.75)'; g.lineWidth = 1.3;
+          rr(g, -7, -7, 14, 14, 3.5); g.fill(); g.stroke();
+          g.strokeStyle = on || has ? '#0f0f11' : '#f2f2f3'; g.lineWidth = 1.4; g.beginPath(); if (has) { g.fillStyle = on ? '#0f0f11' : '#0f0f11'; g.moveTo(-4, -3.5); g.lineTo(0, 0); g.lineTo(-4, 3.5); g.closePath(); g.moveTo(4, -3.5); g.lineTo(0, 0); g.lineTo(4, 3.5); g.closePath(); g.fill(); } else { g.moveTo(-3.5, 0); g.lineTo(3.5, 0); g.moveTo(0, -3.5); g.lineTo(0, 3.5); } g.stroke(); g.restore();
+        }
       });
       // chữ
       (p.titles || []).forEach((t) => {
@@ -3497,6 +3537,8 @@ const TL = (() => {
   const SEC_COLOR = { intro: '#3a3a40', verse: '#4a4a52', build: '#6c6c76', drop: '#1fd1c1', chorus: '#17a497', bridge: '#55555e', outro: '#333338' };
 
   // ---------- tương tác ----------
+  // chỉ hiện nút chuyển cảnh khi hai đoạn đủ rộng (hoặc đang chọn), tránh rối khi thu nhỏ
+  function jVis(k) { const p = st.plan; if (!p || !p.slots[k]) return false; if (st.sel && st.sel.type === 'trans' && st.sel.k === k) return true; return Math.min(p.slots[k].dur, p.slots[k - 1].dur) * T.pps >= 34; }
   function hit(x, y) {
     const p = st.plan; const t = tAt(x); const R = range(); const D = songDur();
     if (y >= L.mus - 4 && y <= L.mus + L.musH + 4) {
@@ -3508,6 +3550,9 @@ const TL = (() => {
     }
     if (!p) return { kind: 'empty', t };
     if (y >= L.vid && y < L.vid + L.vidH) {
+      // nút chuyển cảnh ở giữa mép (ưu tiên khi bấm trúng)
+      const cy = L.vid + L.vidH / 2;
+      for (let k = 1; k < p.slots.length; k++) { if (jVis(k) && Math.abs(x - X(p.slots[k].t0)) < (T.touch ? 13 : 9) && Math.abs(y - cy) < (T.touch ? 14 : 10)) return { kind: 'junction', k }; }
       // mép giữa hai đoạn: kéo để cắt lại điểm chuyển (cắt thủ công)
       const tol = T.touch ? 12 : 6;
       for (let k = 0; k + 1 < p.slots.length; k++) { if (Math.abs(x - X(p.slots[k].t1)) < tol && (st.sel && st.sel.type === 'slot' && (st.sel.i === k || st.sel.i === k + 1) || !T.touch)) return { kind: 'edge', k }; }
@@ -3549,6 +3594,7 @@ const TL = (() => {
     T.drag = { h, x0: x, y0: y, sx0: T.sx, moved: false, touch: e.pointerType === 'touch', id: e.pointerId };
     if (h.kind === 'mh' || h.kind === 'mbody') { const D = songDur(); T.drag.a0 = R ? R.a : 0; T.drag.b0 = R ? R.b : D; T.drag.kind = 'music'; }
     else if (h.kind === 'slot') { T.drag.kind = 'slot'; T.drag.from = h.i; T.drag.over = h.i; }
+    else if (h.kind === 'junction') { T.drag = null; T.cb.openTrans(h.k); T.cb.seek(Math.max(0, st.plan.slots[h.k].t0 - st.plan.music.start - 0.6)); draw(); return; }
     else if (h.kind === 'edge') { const a = st.plan.slots[h.k], b = st.plan.slots[h.k + 1]; T.drag.kind = 'edge'; T.drag.k = h.k; T.drag.t0 = a.t1; T.drag.lo = a.t0 + 0.15; T.drag.hi = b.t1 - 0.15; T.drag.snap = T.cb.snapshot(); T.cb.pause && T.cb.pause(); }
     else if (h.kind === 'title') { const q = st.plan.titles.find((t) => t.id === h.id); T.drag.kind = 'title'; T.drag.s0 = q.start; T.drag.d0 = q.dur; T.drag.snap = T.cb.snapshot(); T.cb.select({ type: 'title', id: h.id }); }
     else T.drag.kind = 'pan';
@@ -3559,7 +3605,7 @@ const TL = (() => {
     if (pinch && ptrs.size >= 2) { pinchMove(); return; }
     const d = T.drag;
     if (d && d.kind === 'scrub') { if (d.id === e.pointerId) scrubTo(x); return; }
-    if (!d) { const h = hit(x, y); T.cv.style.cursor = h.kind === 'mh' || h.kind === 'edge' || (h.kind === 'title' && h.mode !== 'M') ? 'ew-resize' : h.kind === 'mbody' || h.kind === 'title' ? 'grab' : h.kind === 'slot' ? 'pointer' : 'default'; return; }
+    if (!d) { const h = hit(x, y); T.cv.style.cursor = h.kind === 'junction' ? 'pointer' : h.kind === 'mh' || h.kind === 'edge' || (h.kind === 'title' && h.mode !== 'M') ? 'ew-resize' : h.kind === 'mbody' || h.kind === 'title' ? 'grab' : h.kind === 'slot' ? 'pointer' : 'default'; return; }
     if (Math.abs(x - d.x0) + Math.abs(y - d.y0) > 4) d.moved = true;
     if (!d.moved) return;
     const dt = (x - d.x0) / T.pps; const D = songDur();
@@ -3874,6 +3920,10 @@ const FX = (() => {
     P('nhapnhay', 'Nhấp nháy', 'beat', ['strobe', 'zoom-bounce']),
     P('nayzoom', 'Nảy zoom', 'beat', ['zoom-bounce']),
     P('thebay', 'Thẻ ảnh bay', 'beat', ['card-hop']),
+    P('ghepdoc', 'Ghép dọc', 'piece', ['slice-v']),
+    P('ghepngang', 'Ghép ngang', 'piece', ['slice-h']),
+    P('ghep9', 'Ghép 9 ô', 'piece', ['slice-9']),
+    P('ghepxen', 'Ghép xen kẽ', 'piece', ['slice-alt']),
     P('rgbmanh', 'RGB mạnh', 'beat', ['rgb-heavy', 'hit-zoom']),
     P('duotone', 'Duotone', 'beat', ['duo-flash', 'chroma']),
     P('khoisang', 'Khối sáng', 'beat', ['light-blocks', 'hit-zoom', 'chroma']),
@@ -3909,7 +3959,7 @@ const FX = (() => {
     L('none', 'Màu gốc', 'lut-land'), L('land-green', 'Xanh tươi', 'lut-land'), L('land-steppe', 'Thảo nguyên', 'lut-land'), L('land-golden', 'Hoàng hôn', 'lut-land'), L('land-teal', 'Biển trời', 'lut-land'), L('land-mist', 'Sương núi', 'lut-land'), L('teal-orange', 'Teal & cam', 'lut-land'),
     L('skin-korea', 'Hàn Quốc', 'lut-face'), L('skin-bright', 'Da sáng', 'lut-face'), L('skin-warm', 'Nắng ấm', 'lut-face'), L('skin-film', 'Film', 'lut-face'), L('skin-ash', 'Xám khói', 'lut-face'), L('soft', 'Pastel', 'lut-face'),
     L('moody', 'Tối trầm', 'lut-mood'), L('plum', 'Tím đêm', 'lut-mood'), L('night-neon', 'Đêm neon', 'lut-mood'), L('cinema', 'Điện ảnh', 'lut-mood'), L('vintage', 'Hoài cổ', 'lut-mood'), L('bw', 'Đen trắng', 'lut-mood'), L('duo-blue', 'Duotone xanh', 'lut-mood'), L('duo-pink', 'Duotone hồng', 'lut-mood'), L('duo-violet', 'Duotone tím', 'lut-mood'));
-  const CATS = [['beat', 'Giật theo nhạc'], ['color', 'Đổi màu'], ['move', 'Chuyển động'], ['special', 'Đặc biệt'], ['lut-land', 'Màu phong cảnh'], ['lut-face', 'Màu chân dung'], ['lut-mood', 'Màu khác']];
+  const CATS = [['beat', 'Giật theo nhạc'], ['piece', 'Ghép mảnh'], ['color', 'Đổi màu'], ['move', 'Chuyển động'], ['special', 'Đặc biệt'], ['lut-land', 'Màu phong cảnh'], ['lut-face', 'Màu chân dung'], ['lut-mood', 'Màu khác']];
   const BY = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   const NEED_HITS = (f) => /^hit-|^cs-|shutter|radial-blur|heartbeat/.test(f);
 
@@ -3956,6 +4006,7 @@ const FX = (() => {
     const t = (now / 1000) % 2.4;
     for (const tile of R.vis) {
       if (!tile.isConnected) { R.vis.delete(tile); R.tiles.delete(tile); continue; }
+      if (tile.dataset.p.startsWith('tr:')) { transFrame(tile, now); continue; }
       const pr = BY[tile.dataset.p]; if (!pr) continue;
       const slot = { effects: pr.fx, hits: HITS, velocity: null };
       const clip = { isImage: true, speed: 1, subjectX: 0.5, subjectY: 0.42 };
@@ -3981,46 +4032,53 @@ const FX = (() => {
     const own = bs.filter((q, k) => k % step === 0 && q > x.t0 + 0.04 && q < x.t1 - 0.06).map((q) => ({ t: +(q - x.t0).toFixed(3), s: 0.6 }));
     x.hits = [{ t: 0, s: 0.85 }].concat(own);
   }
-  function applyTo(slot, pid) {
-    const pr = BY[pid]; if (!pr) return;
-    if (!slot.aiFx) slot.aiFx = (slot.effects || []).slice();
-    slot.effects = pr.fx.slice(); slot.preset = pid; slot.lockFx = true;
-    if (pr.fx.some(NEED_HITS)) ensureHits(slot);
+  // ---------- áp chồng: mỗi đoạn có danh sách hiệu ứng đã chọn, hiệu ứng = hợp các hiệu ứng ----------
+  const arr = (v) => (v == null ? null : Array.isArray(v) ? v : [v]);
+  function setPresets(slot, list) {
+    if (!slot.aiFx && !slot.lockFx) slot.aiFx = (slot.effects || []).slice();
+    const l = (list || []).filter((id) => BY[id] && !BY[id].lut && id !== 'none').slice(0, 5);
+    slot.presets = l; slot.lockFx = true; delete slot.preset;
+    const f = []; l.forEach((id) => BY[id].fx.forEach((x) => { if (!f.includes(x)) f.push(x); })); slot.effects = f;
+    if (f.some(NEED_HITS)) ensureHits(slot);
   }
-  function unlock(slot) { if (slot.aiFx) slot.effects = slot.aiFx.slice(); delete slot.preset; delete slot.lockFx; delete slot.aiFx; }
-  // áp các lựa chọn tay sau mỗi lần dựng (AI giữ nguyên ảnh đã chọn tay)
+  const toggle = (list, id) => (id === 'none' ? [] : list.includes(id) ? list.filter((x) => x !== id) : list.concat(id));
+  function applyTo(slot, pid) { setPresets(slot, [pid]); }
+  function unlock(slot) { if (slot.aiFx) slot.effects = slot.aiFx.slice(); delete slot.presets; delete slot.preset; delete slot.lockFx; delete slot.aiFx; }
   function applyLocks(plan) {
-    plan.slots.forEach((s) => { const pid = st.fxLock[s.clip.file] || st.fxAll; if (pid) applyTo(s, pid); });
+    st.fxAll = arr(st.fxAll); Object.keys(st.fxLock).forEach((k) => { st.fxLock[k] = arr(st.fxLock[k]); });
+    plan.slots.forEach((s) => { const l = st.fxLock[s.clip.file] || st.fxAll; if (l) setPresets(s, l); });
+    if (st.transAll) plan.slots.forEach((s, k) => { if (k > 0) setTrans(plan, k, st.transAll.type, st.transAll.dur); });
   }
   function chooseLut(pr, target) {
     const lut = pr.lut;
     if (!st.plan) { st.lutPick = lut; toast('Màu “' + pr.vi + '” sẽ áp khi bấm Tạo video'); render(); return; }
     const p = st.plan;
-    if (target === 'all') { commit(() => { p.settings.lut = lut; p.slots.forEach((s) => { delete s.clip.lut; }); st.lutPick = lut; }, false); toast('Đã áp màu “' + pr.vi + '” cho cả video'); }
+    if (target === 'all') { commit(() => { p.settings.lut = lut; p.slots.forEach((s) => { delete s.clip.lut; }); st.lutPick = lut; }, false); }
     else { const i = targetSlot(); const s = p.slots[i]; if (!s) return; commit(() => { s.clip.lut = lut; }, false); st.sel = { type: 'slot', i }; PLAY.seek(Math.max(0, s.t0 - p.music.start + 0.01)); }
     render();
   }
   function choose(pid, target) {
     if (BY[pid] && BY[pid].lut) return chooseLut(BY[pid], target);
-    if (!st.plan) { st.fxAll = pid; toast('Đã chọn “' + BY[pid].vi + '” · sẽ áp cho cả video khi bấm Tạo video'); render(); return; }
+    st.fxAll = arr(st.fxAll);
+    if (!st.plan) { st.fxAll = toggle(st.fxAll || [], pid); if (!st.fxAll.length) st.fxAll = null; render(); showIntent(); return; }
     const p = st.plan;
     if (target === 'all') {
-      commit(() => { st.fxAll = pid; st.fxLock = {}; p.slots.forEach((s) => applyTo(s, pid)); oneBoost(p); }, false);
-      toast('Đã áp “' + BY[pid].vi + '” cho cả video'); PLAY.seek(Math.max(0, PLAY.P.T)); togglePlay(true);
+      commit(() => { st.fxAll = toggle(st.fxAll || [], pid); st.fxLock = {}; p.slots.forEach((s) => setPresets(s, st.fxAll)); oneBoost(p); }, false);
+      togglePlay(true);
     } else {
       const i = targetSlot(); const s = p.slots[i]; if (!s) return;
-      commit(() => { st.fxLock[s.clip.file] = pid; p.slots.forEach((x) => { if (x.clip.file === s.clip.file) applyTo(x, pid); }); oneBoost(p); }, false);
+      commit(() => { const base = s.lockFx ? (s.presets || (s.preset ? [s.preset] : [])) : []; const l = toggle(base, pid); st.fxLock[s.clip.file] = l; p.slots.forEach((x) => { if (x.clip.file === s.clip.file) setPresets(x, l); }); oneBoost(p); }, false);
       st.sel = { type: 'slot', i };
       PLAY.seek(Math.max(0, s.t0 - p.music.start + 0.01)); togglePlay(true);
     }
-    render();
+    render(); showIntent();
   }
   function aiReset() {
     st.fxAll = null; st.fxLock = {};
     if (st.plan) commit(() => { st.plan.slots.forEach(unlock); }, false);
-    toast('AI tự chọn hiệu ứng cho từng ảnh'); render();
+    toast('AI tự chọn hiệu ứng'); render(); showIntent();
   }
-  // chế độ một ảnh: điệp khúc / drop dồn mạnh hơn, đoạn đầu nhẹ hơn
+  // chế độ một ảnh: điệp khúc / drop dồn mạnh hơn
   function oneBoost(p) {
     if (!st.oneImage) return;
     p.slots.forEach((s) => {
@@ -4031,27 +4089,125 @@ const FX = (() => {
     });
   }
 
-  // ---------- giao diện ----------
-  let host = null, fixed = null;
+  // ---------- chuyển cảnh (đặt tay giữa hai đoạn, thời lượng cố định, không đập theo nhạc) ----------
+  const T_ = (id, vi, cat) => ({ id, vi, cat });
+  const TRANS = [
+    T_('cut', 'Không', 'basic'), T_('dissolve', 'Mờ dần', 'basic'), T_('blur-dissolve', 'Mờ nhòe', 'basic'), T_('dip-black', 'Qua đen', 'basic'), T_('flash', 'Chớp trắng', 'basic'), T_('fade-gray', 'Qua xám', 'basic'), T_('mix', 'Hòa trộn', 'basic'),
+    T_('whip-blur-left', 'Quét trái', 'move'), T_('whip-blur-right', 'Quét phải', 'move'), T_('whip-blur-up', 'Quét lên', 'move'), T_('slide-left', 'Trượt', 'move'), T_('slide-up', 'Đẩy lên', 'move'), T_('merge-push', 'Đẩy ngang', 'move'), T_('smooth-left', 'Lướt', 'move'),
+    T_('zoom-blur', 'Zoom mờ', 'zoom'), T_('zoomin', 'Phóng vào', 'zoom'), T_('flash-zoom', 'Zoom chớp', 'zoom'), T_('zoom-spin', 'Xoay zoom', 'zoom'), T_('spin-left', 'Xoay trái', 'zoom'), T_('spin-right', 'Xoay phải', 'zoom'), T_('zoom-out-in', 'Thu – phóng', 'zoom'),
+    T_('circle-open', 'Mở tròn', 'shape'), T_('circle-close', 'Đóng tròn', 'shape'), T_('vert-open', 'Mở dọc', 'shape'), T_('diagonal', 'Chéo', 'shape'), T_('diamond', 'Kim cương', 'shape'), T_('blinds', 'Rèm', 'shape'), T_('wipe-left', 'Gạt', 'shape'), T_('slice', 'Lát cắt', 'shape'), T_('slice-zoom', 'Lát zoom', 'shape'), T_('split-smooth', 'Tách đôi', 'shape'),
+    T_('glitch', 'Glitch', 'fx'), T_('rgb-split', 'Tách RGB', 'fx'), T_('pixelize', 'Điểm ảnh', 'fx'), T_('light-leak', 'Lóa sáng', 'fx'), T_('film-burn', 'Cháy phim', 'fx'), T_('paint', 'Loang màu', 'fx'), T_('ink', 'Mực loang', 'fx'), T_('page', 'Lật trang', 'fx'), T_('stretch', 'Kéo giãn', 'fx'), T_('squeeze', 'Ép', 'fx'),
+  ].filter((x) => S.TRANSITIONS[x.id]);
+  const TCATS = [['basic', 'Cơ bản'], ['move', 'Chuyển động'], ['zoom', 'Zoom & xoay'], ['shape', 'Hình học'], ['fx', 'Hiệu ứng']];
+  const TBY = Object.fromEntries(TRANS.map((x) => [x.id, x]));
+  function transTarget() {
+    if (!st.plan) return null; const n = st.plan.slots.length; if (n < 2) return null;
+    if (st.sel && st.sel.type === 'trans' && st.sel.k > 0 && st.sel.k < n) return st.sel.k;
+    const i = PLAY.findSlot(PLAY.P.T || 0); return Math.min(n - 1, Math.max(1, i + 1));
+  }
+  function setTrans(p, k, type, dur) {
+    const s = p.slots[k], a = p.slots[k - 1]; if (!s || !a) return;
+    const d = type === 'cut' ? 0 : Math.max(0.1, Math.min(dur || 0.5, s.dur * 0.6, a.dur * 0.6));
+    s.transitionIn = { type, dur: +d.toFixed(2) }; s.transLock = true;
+  }
+  function chooseTrans(type, all) {
+    const p = st.plan; if (!p) { toast('Tạo video trước, rồi chọn chuyển cảnh giữa các đoạn', true); return; }
+    const k = transTarget(); if (k == null) return; const dur = st.transDur || 0.5;
+    commit(() => { if (all) { p.slots.forEach((s, j) => { if (j > 0) setTrans(p, j, type, dur); }); st.transAll = { type, dur }; } else setTrans(p, k, type, dur); });
+    st.sel = { type: 'trans', k };
+    PLAY.seek(Math.max(0, p.slots[k].t0 - p.music.start - 0.9)); togglePlay(true);
+    render();
+  }
+  function setTransDur(v, all) {
+    st.transDur = v; const p = st.plan; if (!p) return; const k = transTarget(); if (k == null) return;
+    commit(() => { (all ? p.slots.map((_, j) => j).filter((j) => j > 0) : [k]).forEach((j) => { const tp = p.slots[j].transitionIn.type; if (tp !== 'cut') setTrans(p, j, tp, v); }); }, true);
+  }
+  function transHead(el0, compact) {
+    const p = st.plan; const k = transTarget();
+    const head = el('div', { class: compact ? 'fxdockhead' : 'fxhead' });
+    if (!p || k == null) { head.append(el('div', { class: 'fxnote', style: 'flex:1' }, 'Chuyển cảnh đặt giữa hai đoạn. Tạo video trước, rồi bấm vào ô vuông nhỏ giữa hai đoạn trên timeline.')); el0.append(head); return; }
+    const cur = p.slots[k].transitionIn;
+    const durIn = el('input', { type: 'range', min: 0.1, max: 1.5, step: 0.05, value: cur.dur || st.transDur || 0.5, style: 'flex:1;min-width:60px' });
+    const lab = el('span', { class: 'small muted', style: 'width:38px;text-align:right' }, (cur.dur || st.transDur || 0.5).toFixed(1) + 's');
+    durIn.oninput = () => { lab.textContent = (+durIn.value).toFixed(1) + 's'; }; durIn.onchange = () => setTransDur(+durIn.value, false);
+    head.append(el('span', { class: 'small', style: 'white-space:nowrap' }, 'Đoạn ' + k + ' → ' + (k + 1)), durIn, lab,
+      el('button', { class: 'btn small', onclick: () => chooseTrans(cur.type || 'cut', true) }, 'Áp tất cả'));
+    el0.append(head);
+  }
+  // ô xem trước chuyển cảnh: ảnh đoạn trước → ảnh đoạn sau
+  function pickPair() {
+    const p = st.plan; const k = transTarget();
+    if (p && k != null) { const a = st.media[p.slots[k - 1].clip.file], b = st.media[p.slots[k].clip.file]; return [a, b]; }
+    const ids = st.files.filter((id) => st.media[id].status === 'done' && st.media[id].kind === 'image'); return [st.media[ids[0]], st.media[ids[1] || ids[0]]];
+  }
+  function srcOfMedia(m, fb) {
+    if (m && m.kind === 'image' && m.bitmap) return { img: m.bitmap, w: m.w || m.bitmap.width, h: m.h || m.bitmap.height };
+    return fb;
+  }
+  function transFrame(tile, now) {
+    const id = tile.dataset.p.slice(3); const def = S.TRANSITIONS[id] || {};
+    if (!R.pairKey || R.pairKey !== (st.plan ? transTarget() + ':' + st.plan.slots.length : 'x')) {
+      R.pairKey = st.plan ? transTarget() + ':' + st.plan.slots.length : 'x'; const [a, b] = pickPair();
+      const sm = sample(); const smb = sample(); const g = smb.getContext('2d'); g.globalCompositeOperation = 'hue'; g.fillStyle = '#c0306a'; g.fillRect(0, 0, smb.width, smb.height);
+      R.tA = srcOfMedia(a, R.src || { img: sm, w: sm.width, h: sm.height }); R.tB = srcOfMedia(b, { img: smb, w: smb.width, h: smb.height });
+      if (R.tA === R.tB || (a && b && a === b)) R.tB = { img: smb, w: smb.width, h: smb.height };
+    }
+    const t = (now / 1000) % 2.0, d = 0.7; const q = Math.max(0, Math.min(1, (t - 0.6) / d));
+    const mk = (src, tl, L, extra) => { const lp = ENG.layerParams(Object.assign({ slot: { effects: [], hits: [] }, clip: { isImage: true, speed: 1 }, t: tl, L, hIn: 0, dIn: 0, dOut: 0, eIn: null, eOut: null, W: R.w, H: R.h, beat: 0.6, globalLut: 'none', index: 0, sw: src.w, sh: src.h, fitMode: 'crop' }, extra)); lp.src = src.img; lp.still = true; return lp; };
+    let fr;
+    if (id === 'cut' || q <= 0 || q >= 1) { const useB = id === 'cut' ? t > 1.0 : q >= 1; fr = { A: useB ? mk(R.tB, t - 1.0, 1.4) : mk(R.tA, t, 1.4), B: null, time: t }; }
+    else {
+      const A = mk(R.tA, 0.6 + d * q, 0.6 + d, { dOut: d, eOut: def.out || null }); const B = mk(R.tB, d * q, 1.4, { hIn: d / 2, dIn: d, eIn: def.in || null });
+      fr = { A, B, time: t, q, tcode: def.xfade === 'custom' ? (ENG.XCODE[def.expr] || 0) : (ENG.TCODE[def.xfade] != null ? ENG.TCODE[def.xfade] : 0), ov: def.overlay ? Math.sin(Math.PI * q) * 0.9 : 0 };
+    }
+    fr.G = [0, 0, 0, 0]; R.eng.draw(fr);
+    const c = tile._cv; if (c.width !== R.w || c.height !== R.h) { c.width = R.w; c.height = R.h; } tile._g.drawImage(R.cv, 0, 0);
+  }
+  function transTile(x, sel, compact) {
+    const cv = el('canvas', { width: R.w, height: R.h });
+    const tile = el('div', { class: 'fxt' + (sel ? ' sel' : ''), onclick: () => chooseTrans(x.id, false) }, el('div', { class: 'cv' }, cv, x.id === 'cut' ? el('div', { class: 'nx' }, icEl('x', 24)) : null), el('div', { class: 'lb2' }, x.vi));
+    tile.dataset.p = 'tr:' + x.id; tile._cv = cv; tile._g = cv.getContext('2d'); R.tiles.add(tile); R.io.observe(tile); return tile;
+  }
+  let tcat = 'basic';
+  function transGallery(el0, compact, headOnly) {
+    ensure(); refreshSrc(); R.pairKey = null;
+    transHead(el0, compact);
+    if (headOnly) { el0.append(el('div', { class: 'meta' }, isMobile() ? '' : 'Chọn kiểu chuyển cảnh ở cột bên trái. Chuyển cảnh chạy theo thời lượng cố định, không đập theo nhạc.')); return; }
+    const k = transTarget(); const cur = st.plan && k != null ? st.plan.slots[k].transitionIn.type : null;
+    if (compact) {
+      el0.append(el('div', { class: 'fxchips' }, ...TCATS.map(([c, n]) => el('span', { class: c === tcat ? 'sel' : '', onclick: () => { tcat = c; render(); } }, n))));
+      const g = el('div', { class: 'fxstrip' }); TRANS.filter((x) => x.cat === tcat).forEach((x) => g.append(transTile(x, cur === x.id, true))); el0.append(g);
+    } else {
+      for (const [c, n] of TCATS) { el0.append(el('div', { class: 'fxcat' }, n)); const g = el('div', { class: 'fxg2' }); TRANS.filter((x) => x.cat === c).forEach((x) => g.append(transTile(x, cur === x.id))); el0.append(g); }
+    }
+    kick();
+  }
+
+  // ---------- giao diện hiệu ứng ----------
   function lutCur(i, target) {
     if (!st.plan) return st.lutPick || null;
     const s = i != null ? st.plan.slots[i] : null; return (target === 'slot' && s && s.clip.lut) ? s.clip.lut : (st.plan.settings.lut || 'none');
   }
-  const isSel = (p, cur, lc) => (p.lut ? p.lut === lc : cur === p.id);
-  function curPreset(i) {
-    if (!st.plan) return st.fxAll || null;
-    if (st.fxTarget === 'all') return st.fxAll || null;
-    const s = i != null ? st.plan.slots[i] : null; return s && s.lockFx ? s.preset : null;
+  const isSel = (p, cur, lc) => (p.lut ? p.lut === lc : (cur || []).includes(p.id));
+  function curPreset(i, target) {
+    const all = arr(st.fxAll) || [];
+    if (!st.plan || target === 'all') return all;
+    const s = i != null ? st.plan.slots[i] : null; return s && s.lockFx ? (s.presets || (s.preset ? [s.preset] : [])) : [];
   }
   let stripCat = 'beat';
-  const curCat = () => stripCat;
+  function headRow(target, i, compact) {
+    const lockedN = st.plan ? st.plan.slots.filter((s) => s.lockFx).length : 0;
+    const cur = curPreset(i, target);
+    return [el('button', { class: 'btn small' + (!st.fxAll && !lockedN ? ' accent' : ''), onclick: aiReset }, icEl('wand', 14), compact ? 'AI' : 'AI tự chọn'),
+      cur.length ? el('span', { class: 'small muted', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, cur.map((x) => BY[x] ? BY[x].vi : x).join(' + ')) : null];
+  }
   function strip(el0) {
     ensure(); refreshSrc();
-    const target = st.plan ? st.fxTarget : 'all'; const i = targetSlot(); const cur = curPreset(i);
+    const target = st.plan ? st.fxTarget : 'all'; const i = targetSlot(); const cur = curPreset(i, target);
     const head = el('div', { class: 'fxdockhead' });
     if (st.plan) head.append(el('div', { class: 'seg' }, el('span', { class: target === 'slot' ? 'sel' : '', onclick: () => { st.fxTarget = 'slot'; render(); } }, 'Đoạn ' + (i + 1)), el('span', { class: target === 'all' ? 'sel' : '', onclick: () => { st.fxTarget = 'all'; render(); } }, 'Cả video')));
-    else head.append(el('div', { class: 'small muted', style: 'flex:1' }, 'Chọn hiệu ứng cho cả video'));
-    head.append(el('button', { class: 'btn small' + (!st.fxAll && !(st.plan && st.plan.slots.some((s) => s.lockFx)) ? ' accent' : ''), onclick: aiReset }, icEl('wand', 14), 'AI'));
+    else head.append(el('div', { class: 'small muted', style: 'flex:1' }, 'Áp cho cả video'));
+    head.append(...headRow(target, i, true).filter(Boolean).slice(0, 1));
     el0.append(head, el('div', { class: 'fxchips' }, ...CATS.map(([k, n]) => el('span', { class: k === stripCat ? 'sel' : '', onclick: () => { stripCat = k; render(); } }, n))));
     const g = el('div', { class: 'fxstrip' });
     const lc = lutCur(i, target); PRESETS.filter((p) => p.cat === stripCat).forEach((p) => g.append(tileOf(p, isSel(p, cur, lc), target)));
@@ -4060,7 +4216,7 @@ const FX = (() => {
   function tileOf(p, sel, target) {
     const cv = el('canvas', { width: R.w, height: R.h });
     const tile = el('div', { class: 'fxt' + (sel ? ' sel' : ''), onclick: () => choose(p.id, target) },
-      el('div', { class: 'cv' }, cv, p.id === 'none' ? el('div', { class: 'nx' }, icEl('x', 24)) : null), el('div', { class: 'lb2' }, p.vi));
+      el('div', { class: 'cv' }, cv, p.id === 'none' ? el('div', { class: 'nx' }, icEl('x', 24)) : null, sel && !p.lut ? el('span', { class: 'chk' }, '✓') : null), el('div', { class: 'lb2' }, p.vi));
     tile.dataset.p = p.id; tile._cv = cv; tile._g = cv.getContext('2d'); R.tiles.add(tile); R.io.observe(tile); return tile;
   }
   function gallery(el0, opts) {
@@ -4068,19 +4224,16 @@ const FX = (() => {
     const fixedSlot = opts && opts.fixedSlot != null ? opts.fixedSlot : null;
     const target = fixedSlot != null ? 'slot' : st.plan ? st.fxTarget : 'all';
     const i = fixedSlot != null ? fixedSlot : targetSlot();
-    const cur = fixedSlot != null ? (st.plan.slots[i].lockFx ? st.plan.slots[i].preset : null) : curPreset(i);
+    const cur = curPreset(i, target);
     const head = el('div', { class: 'fxhead' });
     if (fixedSlot == null) {
       if (st.plan) head.append(el('div', { class: 'seg' },
-        el('span', { class: target === 'slot' ? 'sel' : '', onclick: () => { st.fxTarget = 'slot'; render(); } }, 'Đoạn ' + (i + 1) + ' (đang chọn)'),
+        el('span', { class: target === 'slot' ? 'sel' : '', onclick: () => { st.fxTarget = 'slot'; render(); } }, 'Đoạn ' + (i + 1)),
         el('span', { class: target === 'all' ? 'sel' : '', onclick: () => { st.fxTarget = 'all'; render(); } }, 'Cả video')));
-      else head.append(el('div', { class: 'fxnote' }, 'Chọn một hiệu ứng để áp cho cả video khi bấm Tạo video. Sau khi tạo, có thể chọn riêng cho từng ảnh.'));
     }
-    const lockedN = st.plan ? st.plan.slots.filter((s) => s.lockFx).length : 0;
-    head.append(el('div', { class: 'row' },
-      el('button', { class: 'btn small' + (!st.fxAll && !lockedN ? ' accent' : ''), onclick: aiReset }, icEl('wand', 15), 'AI tự chọn'),
-      fixedSlot != null ? el('button', { class: 'btn small', onclick: () => { if (cur) choose(cur, 'all'); else toast('Chọn một hiệu ứng trước', true); } }, 'Áp cho tất cả') : null,
-      lockedN ? el('span', { class: 'small muted' }, lockedN + ' đoạn chọn tay') : null));
+    head.append(el('div', { class: 'row', style: 'flex-wrap:nowrap' }, ...headRow(target, i).filter(Boolean),
+      fixedSlot != null && cur.length ? el('button', { class: 'btn small', onclick: () => { commit(() => { st.fxAll = cur.slice(); st.fxLock = {}; st.plan.slots.forEach((s) => setPresets(s, cur)); }, false); render(); } }, 'Áp tất cả') : null));
+    head.append(el('div', { class: 'meta', style: 'margin:0' }, 'Bấm nhiều ô để áp chồng hiệu ứng, bấm lại để bỏ.'));
     el0.append(head);
     const lc = lutCur(i, target);
     for (const [cat, name] of CATS) {
@@ -4093,11 +4246,12 @@ const FX = (() => {
   }
   function render() {
     const tb = $('#tbFx'); if (tb && !tb.classList.contains('hide') && tb.offsetParent) { const y = tb.scrollTop; tb.innerHTML = ''; gallery(tb); tb.scrollTop = y; }
-    const dk = $('#fxdockBody'); if (dk && !$('#fxdock').classList.contains('hide')) { const sx = ($('.fxstrip', dk) || {}).scrollLeft || 0; dk.innerHTML = ''; strip(dk); const nst = $('.fxstrip', dk); if (nst) nst.scrollLeft = sx; }
-    if (st.sel && st.sel.type === 'slot' && st.inspTab === 'fx') renderInspector();
+    const tt = $('#tbTrans'); if (tt && !tt.classList.contains('hide') && tt.offsetParent) { const y = tt.scrollTop; tt.innerHTML = ''; transGallery(tt); tt.scrollTop = y; }
+    const dk = $('#fxdockBody'); if (dk && !$('#fxdock').classList.contains('hide')) { const sx = ($('.fxstrip', dk) || {}).scrollLeft || 0; dk.innerHTML = ''; if (st.dockMode === 'trans') transGallery(dk, true); else strip(dk); const nst = $('.fxstrip', dk); if (nst) nst.scrollLeft = sx; }
+    if (st.sel && ((st.sel.type === 'slot' && st.inspTab === 'fx') || st.sel.type === 'trans')) renderInspector();
   }
-  function srcChanged() { R.srcKey = ''; }
-  return { PRESETS, BY, gallery, render, applyLocks, applyTo, ensureHits, oneBoost, srcChanged, kick, targetSlot };
+  function srcChanged() { R.srcKey = ''; R.pairKey = null; }
+  return { PRESETS, BY, TRANS, TBY, gallery, transGallery, render, applyLocks, applyTo, setPresets, ensureHits, oneBoost, srcChanged, kick, targetSlot, transTarget, arr };
 })();
 
 // ===== app.js =====
@@ -4121,7 +4275,7 @@ function init() {
   syncPicks();
   PLAY.setup($('#gl'));
   PLAY.P.onTime = onTime; PLAY.P.onEnd = () => playIcon(false);
-  TL.init($('#tl'), st, { select, seek: (t) => { PLAY.seek(t); }, swap: swapSlots, snapshot, titlesChanged, rangeChanged, pause: () => togglePlay(false), zoomed: syncZoom, edgeMove, edgeDone });
+  TL.init($('#tl'), st, { openTrans, select, seek: (t) => { PLAY.seek(t); }, swap: swapSlots, snapshot, titlesChanged, rangeChanged, pause: () => togglePlay(false), zoomed: syncZoom, edgeMove, edgeDone });
   renderEdbar();
   addZoomCtl();
   GZ.init($('#ov'), st, { select, snapshot, changed: (final, snap) => { if (final) { if (snap) { st.undo.push(snap); st.redo = []; } afterEdit(true); } else { PLAY.refresh(); } }, pause: () => togglePlay(false) });
@@ -4174,13 +4328,13 @@ function bind() {
 
 function mobile(which) {
   if (which && $('#mobnav button.on') && $('#mobnav button.on').dataset.m === which) which = null; // bấm lại thì đóng
-  const lib = ['media', 'music', 'text'].includes(which);
+  const lib = ['media', 'music', 'text'].includes(which); if (which === 'fx' || which === 'trans') st.dockMode = which;
   $$('#mobnav button').forEach((b) => b.classList.toggle('on', b.dataset.m === which));
   $('#lib').classList.toggle('open', !!which && lib);
   $('#insp').classList.toggle('open', which === 'edit');
-  $('#fxdock').classList.toggle('hide', which !== 'fx');
+  $('#fxdock').classList.toggle('hide', which !== 'fx' && which !== 'trans');
   if (which && lib) libTab(which);
-  if (which === 'fx') FX.render();
+  if (which === 'fx' || which === 'trans') FX.render();
 }
 function setDurOption(sec) {
   const sel = $('#selDur'); let o = [...sel.options].find((x) => x.value === String(sec));
@@ -4211,8 +4365,8 @@ function showGuide() {
 }
 function libTab(t) {
   $$('#libTabs .tab').forEach((x) => x.classList.toggle('sel', x.dataset.t === t));
-  ['media', 'music', 'text', 'fx'].forEach((k) => $('#tb' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hide', t !== k));
-  if (t === 'fx') FX.render();
+  ['media', 'music', 'text', 'fx', 'trans'].forEach((k) => $('#tb' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hide', t !== k));
+  if (t === 'fx' || t === 'trans') FX.render();
 }
 function playIcon(on) { $('#bPlay').innerHTML = ic(on ? 'pause' : 'play', 20); }
 function listenUi(on) { const b = $('#bListen'); b.innerHTML = ic(on ? 'stop' : 'listen', 16) + `<span class="t">${on ? 'Dừng nghe' : 'Nghe đoạn chọn'}</span>`; }
@@ -4380,7 +4534,7 @@ function renderTextTab() {
 function showIntent() {
   const h = $('#hint'); h.innerHTML = ''; const text = st.prompt || '';
   if (st.oneImage && st.media[st.oneImage]) h.append(el('span', { class: 'tag one', title: 'Bấm để bỏ', onclick: () => setOneImage(null) }, 'Một ảnh: ' + st.media[st.oneImage].name + ' ✕'));
-  if (st.fxAll && FX.BY[st.fxAll]) h.append(el('span', { class: 'tag one', title: 'Bấm để AI tự chọn', onclick: () => { st.fxAll = null; showIntent(); FX.render(); } }, 'Hiệu ứng: ' + FX.BY[st.fxAll].vi + ' ✕'));
+  const fa = FX.arr(st.fxAll); if (fa && fa.length) h.append(el('span', { class: 'tag one', title: 'Bấm để AI tự chọn', onclick: () => { st.fxAll = null; showIntent(); FX.render(); } }, 'Hiệu ứng: ' + fa.map((x) => FX.BY[x] ? FX.BY[x].vi : x).join(' + ') + ' ✕'));
   if (!text.trim()) return;
   const it = DIR.parsePrompt(text); const tag = (t, neg) => h.append(el('span', { class: 'tag' + (neg ? ' neg' : '') }, t));
   h.append(el('span', {}, 'AI hiểu:'));
@@ -4493,7 +4647,14 @@ function renderEdbar() {
   const b = $('#edbar'); b.innerHTML = ''; if (!st.plan) return;
   const btn = (icn, t, fn, dis) => el('button', { title: t, disabled: !!dis, onclick: fn }, icEl(icn, 18), el('span', { class: 'lbl2' }, t));
   b.append(btn('scissors', 'Tách', splitAtPlayhead), btn('trash', 'Xóa', () => deleteSlot(curSlot()), st.plan.slots.length < 2), el('span', { class: 'sep' }),
-    btn('speed', 'Tốc độ', () => openSlotTab('speed')), btn('fx', 'Hiệu ứng', () => openSlotTab('fx')), btn('palette', 'Màu', () => openSlotTab('color')), btn('frame', 'Khung', () => openSlotTab('frame')), btn('swap', 'Thay', () => openSlotTab('clip')), btn('volume', 'Âm thanh', () => openSlotTab('speed')));
+    btn('speed', 'Tốc độ', () => openSlotTab('speed')), btn('fx', 'Hiệu ứng', () => openSlotTab('fx')), btn('trans', 'Chuyển cảnh', openTrans, st.plan.slots.length < 2), btn('palette', 'Màu', () => openSlotTab('color')), btn('frame', 'Khung', () => openSlotTab('frame')), btn('swap', 'Thay', () => openSlotTab('clip')), btn('volume', 'Âm thanh', () => openSlotTab('speed')));
+}
+function openTrans(k) {
+  if (!st.plan || st.plan.slots.length < 2) return; togglePlay(false);
+  if (typeof k !== 'number') { const i = curSlot(); k = Math.min(st.plan.slots.length - 1, Math.max(1, i + 1)); }
+  st.sel = { type: 'trans', k }; TL.draw(); renderInspector();
+  if (isMobile()) { if (!($('#mobnav button.on') && $('#mobnav button.on').dataset.m === 'trans')) mobile('trans'); else FX.render(); }
+  else { libTab('trans'); }
 }
 function openSlotTab(tab) {
   const i = curSlot(); if (i < 0) return; togglePlay(false);
@@ -4608,12 +4769,13 @@ function renderInspector() {
   if (s && s.type === 'slot' && st.plan.slots[s.i]) return slotPanel(b, s.i);
   if (s && s.type === 'title') { const t = st.plan.titles.find((x) => x.id === s.id); if (t) return titlePanel(b, t); }
   if (s && s.type === 'music') return musicPanel(b);
+  if (s && s.type === 'trans' && st.plan.slots[s.k]) { b.append(el('h4', {}, 'Chuyển cảnh')); const g = el('div', {}); FX.transGallery(g, false, true); b.append(g); return; }
   if (s && s.type === 'sfx' && st.plan.sfx[s.k]) return sfxPanel(b, s.k);
   const p = st.plan, d = p.director;
   b.append(el('h4', {}, 'Video này', hb()));
   const nLock = p.slots.filter((x) => x.lockFx).length;
   if (st.fxAll || nLock || st.oneImage) b.append(el('div', { class: 'grp' }, st.oneImage && st.media[st.oneImage] ? el('div', { class: 'kv' }, 'Chế độ một ảnh', el('b', {}, st.media[st.oneImage].name)) : null,
-    st.fxAll ? el('div', { class: 'kv' }, 'Hiệu ứng cả video', el('b', {}, FX.BY[st.fxAll].vi)) : null, nLock && !st.fxAll ? el('div', { class: 'kv' }, 'Đoạn chọn hiệu ứng tay', el('b', {}, nLock + '/' + p.slots.length)) : null,
+    st.fxAll ? el('div', { class: 'kv' }, 'Hiệu ứng cả video', el('b', {}, FX.arr(st.fxAll).map((x) => FX.BY[x] ? FX.BY[x].vi : x).join(' + '))) : null, nLock && !st.fxAll ? el('div', { class: 'kv' }, 'Đoạn chọn hiệu ứng tay', el('b', {}, nLock + '/' + p.slots.length)) : null,
     el('div', { class: 'meta', style: 'margin:6px 0 0' }, 'Phong cách bên dưới chỉ còn quyết định nhịp cắt, chuyển cảnh và màu; hiệu ứng theo lựa chọn của bạn.')));
   if (p.recipe) b.append(el('div', { class: 'grp' }, el('div', { class: 'kv' }, 'Phong cách', el('b', {}, p.recipe.vi)), p.recipe.mix ? el('div', { class: 'kv' }, 'Pha trộn', el('b', {}, p.recipe.mix.map((x) => x.vi).join(' · '))) : null, el('div', { class: 'meta', style: 'margin:6px 0 0' }, p.recipe.desc || '')));
   b.append(el('div', { class: 'grp' }, el('div', { class: 'kv' }, 'Thể loại', el('b', {}, d.genreVi)), el('div', { class: 'kv' }, 'Hiểu nội dung', el('b', {}, AN.clipState.status === 'ready' ? 'CLIP (trên máy)' : 'Chỉ số hình ảnh')),
@@ -4659,7 +4821,7 @@ function slotPanel(b, i) {
       const gname = n.startsWith('⚡') ? 'Kiểu giật (sôi động)' : n.startsWith('☁') ? 'Kiểu nhẹ nhàng' : n.startsWith('🎨') ? 'Filter chuyển màu' : 'Cơ bản';
       if (gname !== grp) { grp = gname; g.append(el('div', { class: 'sh' }, gname)); }
       const cb = el('input', { type: 'checkbox', checked: (s.effects || []).includes(k) });
-      cb.onchange = () => commit(() => { if (!s.aiFx) s.aiFx = (s.effects || []).slice(); s.lockFx = true; s.preset = 'custom'; const f = new Set(s.effects || []); cb.checked ? f.add(k) : f.delete(k); s.effects = [...f]; if (k.startsWith('hit-') && cb.checked && (!s.hits || !s.hits.length)) s.hits = [{ t: 0, s: 0.8 }].concat(st.music.beats.filter((x) => x > s.t0 + 0.04 && x < s.t1 - 0.06).map((x) => ({ t: +(x - s.t0).toFixed(3), s: 0.6 }))); }, false);
+      cb.onchange = () => commit(() => { if (!s.aiFx) s.aiFx = (s.effects || []).slice(); s.lockFx = true; s.presets = s.presets || []; const f = new Set(s.effects || []); cb.checked ? f.add(k) : f.delete(k); s.effects = [...f]; if (k.startsWith('hit-') && cb.checked && (!s.hits || !s.hits.length)) s.hits = [{ t: 0, s: 0.8 }].concat(st.music.beats.filter((x) => x > s.t0 + 0.04 && x < s.t1 - 0.06).map((x) => ({ t: +(x - s.t0).toFixed(3), s: 0.6 }))); }, false);
       g.append(el('label', {}, cb, n.replace(/^(⚡|☁|🎨)\s*/u, '')));
     });
     adv.append(g); b.append(el('div', { class: 'grp' }, adv, el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { class: 'btn small', onclick: () => commit(() => { s.effects = []; }, false) }, 'Bỏ hết'), el('button', { class: 'btn small', onclick: () => commit(() => { p.slots.forEach((x) => { x.effects = [...s.effects]; if (s.effects.some((f) => f.startsWith('hit-')) && (!x.hits || !x.hits.length)) x.hits = [{ t: 0, s: 0.8 }].concat(st.music.beats.filter((q) => q > x.t0 + 0.04 && q < x.t1 - 0.06).map((q) => ({ t: +(q - x.t0).toFixed(3), s: 0.6 }))); }); }, false) }, 'Áp dụng cho mọi đoạn'))));
@@ -4819,7 +4981,7 @@ async function saveProject() {
     for (const id of st.files) { const m = st.media[id]; if (!m.saved) { await DB.set('f_' + id, m.file); m.saved = true; } }
     if (st.musicFile && !st.musicFile._saved) { await DB.set('music', st.musicFile); st.musicFile._saved = true; }
     const media = st.files.map((id) => { const m = st.media[id]; return { id, name: m.name, size: m.size, kind: m.kind, w: m.w, h: m.h, duration: m.duration, shots: m.shots, status: m.status === 'done' ? 'done' : 'wait', off: m.off }; });
-    await DB.set('project', { v: 2, fxLock: st.fxLock, fxAll: st.fxAll, oneImage: st.oneImage, lutPick: st.lutPick, name: $('#projName').value, files: st.files, media, music: st.music, musicName: st.musicName, musicRange: st.musicRange, plan: st.plan, settings: st.settings, prompt: st.prompt, genre: st.genre, recipe: st.recipe, mixRecipes: st.mixRecipes, seed: st.seed, savedAt: Date.now() });
+    await DB.set('project', { v: 2, fxLock: st.fxLock, fxAll: st.fxAll, oneImage: st.oneImage, lutPick: st.lutPick, transAll: st.transAll, name: $('#projName').value, files: st.files, media, music: st.music, musicName: st.musicName, musicRange: st.musicRange, plan: st.plan, settings: st.settings, prompt: st.prompt, genre: st.genre, recipe: st.recipe, mixRecipes: st.mixRecipes, seed: st.seed, savedAt: Date.now() });
   } catch (e) { console.warn('save', e); }
 }
 async function restoreProject() {
@@ -4840,7 +5002,7 @@ async function loadProject(pj) {
   }
   Object.assign(st, { prompt: pj.prompt || '', genre: pj.genre || 'auto', recipe: pj.recipe || 'auto', mixRecipes: pj.mixRecipes !== false, seed: pj.seed || 1 });
   Object.assign(st.settings, pj.settings || {});
-  Object.assign(st, { fxLock: pj.fxLock || {}, fxAll: pj.fxAll || null, oneImage: pj.oneImage || null, lutPick: pj.lutPick || null });
+  Object.assign(st, { fxLock: pj.fxLock || {}, fxAll: pj.fxAll || null, oneImage: pj.oneImage || null, lutPick: pj.lutPick || null, transAll: pj.transAll || null });
   if ((pj.v || 1) < 2) { st.settings.sfx = false; if (pj.plan) { pj.plan.sfx = []; pj.plan.settings.sfx = false; } } // bản cũ: bỏ tiếng chuyển cảnh
   if (pj.plan) pj.plan.sfx = (pj.plan.sfx || []).filter((e) => !['whoosh', 'swipe', 'shutter', 'glitch', 'shimmer', 'pop'].includes(e.type) || pj.plan.settings.sfx);
   syncPicks();
