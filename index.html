@@ -147,9 +147,9 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
   #tlwrap { flex: none; height: 216px; } .tlbar { padding: 3px 8px; } #tlInfo { display: none; } .tlbar .btn .t { font-size: 11.5px; }
   #mobnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
   #mobnav button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text2); padding: 0; }
-  #mobnav button span:last-child { font-size: 10.5px; } #mobnav button.on { color: var(--accent); }
+  #mobnav button span:last-child { font-size: 10.5px; white-space: nowrap; } #mobnav button.on { color: var(--accent); } #mobnav .i { stroke-width: 1.5; } #bLic { display: none !important; }
   #libTabs { display: none; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 60px; height: 62vh; z-index: 40; border: 1px solid var(--line2); border-radius: 16px 16px 0 0; transform: translateY(calc(100% + 90px)); transition: transform .25s; visibility: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
+  .sheet { position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); height: 62vh; z-index: 40; border: 1px solid var(--line2); border-radius: 16px 16px 0 0; transform: translateY(calc(100% + 90px)); transition: transform .25s; visibility: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
   .sheet.open { transform: none; visibility: visible; } .sheet.short { height: 44vh; }
   .sheet-grip { display: block; width: 44px; height: 5px; border-radius: 3px; background: #444448; margin: 8px auto 2px; flex: none; cursor: pointer; }
   #empty { inset: 4px; } #empty .ec { padding: 14px 14px; gap: 8px; }
@@ -185,7 +185,7 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 .fxstrip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; flex: 1; min-height: 0; align-items: flex-start; padding-bottom: 2px; } .fxstrip::-webkit-scrollbar { display: none; }
 .fxstrip .fxt { flex: 0 0 68px; width: 68px; min-width: 0; overflow: hidden; scroll-snap-align: start; } .fxstrip .fxt .lb2 { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fxdockhead { display: flex; gap: 6px; align-items: center; flex: none; margin-bottom: 6px; } .fxdockhead .seg { flex: 1; } .fxdockhead .seg span { padding: 5px 4px; font-size: 12px; }
-#mobnav { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; align-items: stretch; } #mobnav button { height: 60px; } #mobnav::-webkit-scrollbar { display: none; } #mobnav button { min-width: 68px; }
+#mobnav { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; align-items: stretch; } #mobnav button { height: 60px; } #mobnav::-webkit-scrollbar { display: none; } #mobnav button { min-width: 0; flex: 1 1 0; } #mobnav button span:last-child { font-size: 10px !important; letter-spacing: -.1px; }
 
 /* thanh công cụ chỉnh sửa (Tách, Xóa, Tốc độ...) */
 #edbar { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; justify-content: flex-end; } #edbar::-webkit-scrollbar { display: none; }
@@ -218,6 +218,24 @@ body.manual #dirbar .acts { margin-left: auto; }
 .endrow { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; flex: none; } .endrow::-webkit-scrollbar { display: none; } .endrow .c { flex: none; padding: 4px 10px; border-radius: 14px; background: var(--panel2); font-size: 12px; cursor: pointer; color: var(--text2); white-space: nowrap; } .endrow .c.sel { background: var(--accent); color: var(--on-accent); }
 
 .savepath { flex:1; min-width:0; background: var(--panel2); border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:12.5px; color: var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#selPlatform[hidden] { display: none !important; }
+
+/* khung hình: nền tảng + tỉ lệ */
+.argrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.artile { background: var(--panel2); border: 1.5px solid transparent; border-radius: 10px; padding: 7px 4px 6px; text-align: center; cursor: pointer; min-width: 0; }
+.artile:hover { border-color: var(--line2); } .artile.sel { border-color: var(--accent); background: var(--accent-d); }
+.arico { height: 22px; display: grid; place-items: center; margin-bottom: 4px; }
+.arbox { display: block; border: 1.6px solid var(--text2); border-radius: 3px; } .artile.sel .arbox { border-color: var(--accent); }
+.arplus { font-size: 20px; line-height: 20px; color: var(--text2); }
+.arname { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .arsub { font-size: 10px; color: var(--text3); }
+
+/* chuyển cảnh trên điện thoại: lưới 4 cột + thanh thời lượng dưới cùng (kiểu CapCut) */
+#fxdock.tall { height: min(56vh, 470px); }
+.trgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 8px; align-content: start; padding: 2px 0 6px; scrollbar-width: none; }
+.trgrid::-webkit-scrollbar { display: none; }
+.trgrid .fxt .cv { aspect-ratio: 3/4; } .trgrid .fxt canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .trgrid .fxt .lb2 { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trdur { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 2px 2px; border-top: 1px solid var(--line); }
+.trdur input { flex: 1; }
 </style>
 </head>
 <body>
@@ -226,12 +244,12 @@ body.manual #dirbar .acts { margin-left: auto; }
   <input id="projName" value="Dự án mới" spellcheck="false">
   <div class="seg" id="modeSeg" title="Chế độ dựng"><span data-mode="auto">Auto</span><span data-mode="manual">Thủ công</span></div>
   <div class="sp"></div>
-  <select id="selPlatform" title="Nền tảng / khung hình"></select>
+  <select id="selPlatform" title="Nền tảng / khung hình" hidden></select>
   <div class="sp"></div>
   <button class="ib boxed" id="bUndo" title="Hoàn tác (Ctrl+Z)" data-ic="undo"></button>
   <button class="ib boxed" id="bRedo" title="Làm lại (Ctrl+Y)" data-ic="redo"></button>
   <button class="ib boxed" id="bNew" title="Dự án mới" data-ic="newfile"></button>
-  <button class="ib boxed hide" id="bLic" title="Bản quyền" data-ic="key"></button>
+  <button class="ib boxed hide" id="bLic" title="Cài đặt" data-ic="gear"></button>
   <button class="ib boxed" id="bHelp" title="Hướng dẫn" data-ic="help"></button>
   <button class="btn primary" id="bExport" title="Xuất video"><span data-ic="export"></span><span class="lbl">Xuất</span></button>
 </header>
@@ -299,7 +317,8 @@ body.manual #dirbar .acts { margin-left: auto; }
   <button data-m="text"><span data-ic="text"></span><span>Chữ</span></button>
   <button data-m="fx"><span data-ic="fx"></span><span>Hiệu ứng</span></button>
   <button data-m="trans"><span data-ic="trans"></span><span>Chuyển cảnh</span></button>
-  <button data-m="edit"><span data-ic="edit"></span><span>Chỉnh</span></button>
+  <button data-m="edit"><span data-ic="edit"></span><span>Tùy chỉnh</span></button>
+  <button data-m="settings"><span data-ic="gear"></span><span>Cài đặt</span></button>
 </nav>
 <div id="modal"></div>
 <div id="toast" class="toast"></div>
@@ -1637,6 +1656,17 @@ const TRANSITIONS = {
   'smoke': { name: '◆ Khói lướt', xfade: 'custom', expr: 'smoke' },
   'half-blend': { name: '◆ Chồng nửa', xfade: 'custom', expr: 'half' },
   'soft-push': { name: '◆ Đẩy mềm', xfade: 'custom', expr: 'softpush' },
+  'wave-wash': { name: '◆ Sóng biển', xfade: 'custom', expr: 'wave' },
+  'slice-diag': { name: '◆ Lát cắt chéo', xfade: 'custom', expr: 'slicediag' },
+  'smoke-portal': { name: '◆ Cổng khói mờ', xfade: 'custom', expr: 'smokeportal' },
+  'tilt-panels': { name: '◆ Tầm nhìn nghiêng', xfade: 'custom', expr: 'tilt' },
+  'neon-cards': { name: '◆ Lật thẻ Neon', xfade: 'custom', expr: 'neon' },
+  'scan-glitch': { name: '◆ Lỗi quét dòng', xfade: 'custom', expr: 'scanglitch' },
+  'ripple-memory': { name: '◆ Ký ức gợn sóng', xfade: 'custom', expr: 'ripple' },
+  'rainbow-shift': { name: '◆ Độ lệch cầu vồng', xfade: 'custom', expr: 'rainbow' },
+  'chevron-flash': { name: '◆ Chevron Flash', xfade: 'custom', expr: 'chevron' },
+  'blur-zoom-out': { name: '◆ Blur Zoom ra', xfade: 'custom', expr: 'blurzoom' },
+  'ghost-shift': { name: '◆ Dịch chuyển dư ảnh', xfade: 'custom', expr: 'ghost' },
 };
 
 // Biểu thức điểm ảnh cho xfade=custom (P chạy 1 → 0; q = 1-P là tiến độ). Chỉ dùng tỉ lệ X/W, Y/H nên đúng cho mọi mặt phẳng màu.
@@ -1657,6 +1687,17 @@ const XEXPR = {
   smoke: "st(1,clip(((1-P)*1.6-0.3-X/W)*4+0.5,0,1));A*(1-ld(1))+B*ld(1)",
   half: "st(1,clip(((1-P)*1.4-0.2-X/W)*3+0.5,0,1));A*(1-ld(1))+B*ld(1)",
   softpush: "st(1,clip(((1-P)*1.5-0.25-X/W)*2.5+0.5,0,1));A*(1-ld(1))+B*ld(1)",
+  wave: "st(1,clip(((1-P)*1.6-0.3-(1-Y/H))*4+0.5,0,1));A*(1-ld(1))+B*ld(1)",
+  slicediag: "st(1,clip(((1-P)*1.5-0.25-(Y/H+X/W*0.55)/1.55)*6+0.5,0,1));A*(1-ld(1))+B*ld(1)",
+  smokeportal: "st(1,clip(((1-P)*1.3-hypot(X/W-0.5,Y/H-0.5))*6,0,1));A*(1-ld(1))+B*ld(1)",
+  tilt: "st(1,clip(((1-P)*1.4-0.2-X/W)*5+0.5,0,1));A*(1-ld(1))+B*ld(1)",
+  neon: "A*P+B*(1-P)",
+  scanglitch: "st(1,clip(((1-P)*1.25-0.1-Y/H)*30,0,1));A*(1-ld(1))+B*ld(1)",
+  ripple: "A*P+B*(1-P)",
+  rainbow: "st(1,clip(((1-P)*1.9-0.45-(X/W*0.8+Y/H*0.6))*10+0.5,0,1));A*(1-ld(1))+B*ld(1)",
+  chevron: "st(1,clip(((1-P)*1.75-0.35-(X/W+abs(Y/H-0.5)*0.7))*30,0,1));A*(1-ld(1))+B*ld(1)",
+  blurzoom: "A*P+B*(1-P)",
+  ghost: "A*P+B*(1-P)",
 };
 
 const EFFECTS = {
@@ -2889,10 +2930,11 @@ const IC_P = {
   pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" stroke="none"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>',
   media: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/>',
-  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-  text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
-  fx: '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-  edit: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  music: '<circle cx="7.5" cy="17.5" r="3"/><path d="M10.5 17.5V4.5l7.5 2.6"/>',
+  text: '<path d="M5 5.5h14M12 5.5V20"/>',
+  fx: '<path d="m11 4 2.1 4.7 5.1.5-3.8 3.4 1.1 5L11 15l-4.5 2.6 1.1-5-3.8-3.4 5.1-.5z"/><path d="M19.5 14.5l1 2.5M18 19l2.5 1"/>',
+  edit: '<path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   fit: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   listen: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/>',
   wand: '<path d="m15 4-1 3 3-1M5 19 16 8M18 2v2M22 6h-2M20 10l1 1"/>',
@@ -3382,6 +3424,20 @@ void main(){
   if (uT==37) { float e1 = clamp(q/0.42, 0.0, 1.0), e2 = clamp((q-0.58)/0.42, 0.0, 1.0); e1 = e1*e1*(3.0-2.0*e1); e2 = e2*e2*(3.0-2.0*e2); xs = mix(mix(1.15, 0.5, e1), -0.15, e2); pb = p + vec2((xs-0.5)*0.12, 0.0); pa = p + vec2((xs-0.5)*0.06, 0.0); }
   if (uT==38) { float e = q*q*(3.0-2.0*q); pa = p + vec2(e*0.22, 0.0); pb = p - vec2((1.0-e)*0.22, 0.0); }
   if (uT==36) { pa = p + vec2(q*0.04, 0.0); pb = (p-0.5)/(1.0+(1.0-q)*0.06)+0.5; }
+  // ---- bộ chuyển cảnh thịnh hành (40–50) ----
+  float aux = 0.0; vec2 cA = vec2(0.0), cB = vec2(0.0); float sA = 1.0, sB = 1.0;
+  float asp = uRes.x/uRes.y;
+  if (uT==40) { float cov = 1.0-abs(q*2.0-1.0); vec2 w = vec2(fbm(p*vec2(5.0,3.0)+vec2(q*2.0,0.0))-0.5, fbm(p*vec2(4.0,6.0)-vec2(0.0,q*3.0))-0.5)*0.07*cov; pa = p + w; pb = p + w; }
+  if (uT==41) { float v = p.y + (p.x-0.5)*0.55; float k = floor(v*5.0 + 1.0); float dir = mod(k, 2.0) < 1.0 ? 1.0 : -1.0; float e = clamp(q*1.5 - (k-1.0)*0.09, 0.0, 1.0); e = 1.0 - pow(1.0-e, 3.0); aux = e; pb = p + vec2(dir*(1.0-e)*1.15, 0.0); pa = p - vec2(dir*e*0.08, 0.0); }
+  if (uT==43) { float sk = p.x + (p.y-0.5)*0.45; float k = sk < 0.36 ? 0.0 : sk < 0.68 ? 1.0 : 2.0; float dir = k == 1.0 ? -1.0 : 1.0; float e = clamp(q*1.45 - k*0.18, 0.0, 1.0); e = 1.0 - pow(1.0-e, 3.0); aux = e; pb = p + vec2(0.0, dir*(1.0-e)*1.2); pa = (p-0.5)*(1.0 - q*0.08) + 0.5; }
+  if (uT==44) { float e1 = smoothstep(0.0, 0.33, q), e2 = smoothstep(0.3, 0.7, q), e3 = smoothstep(0.66, 1.0, q);
+    sA = mix(1.0, 0.6, e1); sB = mix(0.6, 1.0, e3); cA = vec2(0.5 - e2*1.05, 0.5 - e1*0.04); cB = vec2(0.5 + (1.0-e2)*1.05, mix(0.46, 0.5, e3));
+    pa = (p - cA)/sA + 0.5; pb = (p - cB)/sB + 0.5; }
+  if (uT==45) { float fr = q*1.25 - 0.1; float near = exp(-pow((p.y - fr)*9.0, 2.0)); float bnd = floor(p.y*48.0); float j = (hash(vec2(bnd, floor(q*30.0)))-0.5)*0.12*near; aux = near; pa = p + vec2(j, 0.0); pb = p + vec2(-j*0.7, 0.0); }
+  if (uT==46) { vec2 d = (p-0.5)*vec2(asp,1.0); float r = length(d); float amp = (1.0-abs(q*2.0-1.0))*0.035; vec2 off = normalize(d+1e-4)*sin(r*48.0 - q*26.0)*amp/vec2(asp,1.0); pa = p + off; pb = p + off; }
+  if (uT==47) { float band = (p.x*0.8 + p.y*0.6) - (q*1.9 - 0.45); aux = band; float w = exp(-band*band*40.0); pa = p + vec2(w*0.03, 0.0); pb = p - vec2(w*0.03, 0.0); }
+  if (uT==49) { float e = q*q*(3.0-2.0*q); pa = (p-0.5)/(1.0 + e*1.4) + 0.5; pb = (p-0.5)/(1.0 + (1.0-e)*0.8) + 0.5; }
+  if (uT==50) { float e = q*q*(3.0-2.0*q); pa = p + vec2(e*0.35, 0.0); pb = p - vec2((1.0-e)*0.35, 0.0); }
   if (uT==14) { float n = mix(1.0, 60.0, 1.0-abs(q*2.0-1.0)); vec2 g = uRes/max(1.0, 64.0/n); pa = (floor(p*g)+0.5)/g; pb = pa; }
   vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5,aP6,aP7,aP8,aP9, pa);
   if (uT < 0) { o = vec4(A,1.0); }
@@ -3423,6 +3479,31 @@ void main(){
         float haze = exp(-d*d*28.0)*(0.35 + 0.65*fbm(p*vec2(6.0,8.0) + vec2(q*3.0, 0.0))); o = vec4(mix(mix(A,B,m), vec3(0.93,0.94,0.96), clamp(haze*0.85, 0.0, 0.85)), 1.0); return; }
       else if (uT==37) { m = smoothstep(xs-0.14, xs+0.14, p.x); }
       else if (uT==38) { float e = q*q*(3.0-2.0*q); m = smoothstep(-0.25, 0.25, (1.0-p.x) - (1.0-e)*1.3 + 0.15); m = clamp(m*0.85 + e*0.15, 0.0, 1.0); }
+      else if (uT==40) { float cov = 1.0-abs(q*2.0-1.0); float n = fbm(p*vec2(6.0,9.0) + vec2(q*3.0, -q*2.0)); float h = cov*1.25 - 0.1 + (n-0.5)*0.35 + 0.05*sin(p.x*18.0 + q*9.0);
+        float wet = smoothstep(-0.03, 0.03, h - (1.0-p.y)); float foam = smoothstep(0.35, 0.75, fbm(p*vec2(14.0,10.0) + vec2(q*5.0, q*2.0)));
+        vec3 sea = mix(vec3(0.40,0.50,0.62), vec3(0.93,0.95,0.97), foam); float crest = exp(-pow((h - (1.0-p.y))*30.0, 2.0));
+        vec3 base = q < 0.5 ? A : B; o = vec4(mix(base, sea + crest*0.25, wet*0.94), 1.0); return; }
+      else if (uT==41) { bool inB = pb.x >= 0.0 && pb.x <= 1.0; m = inB ? 1.0 : 0.0; float v = p.y + (p.x-0.5)*0.55; float fe = fract(v*5.0 + 1.0); float edge = (1.0 - smoothstep(0.0, 0.03, min(fe, 1.0-fe)))*(1.0-aux)*step(0.001, aux);
+        o = vec4(mix(A*0.8, B, m)*(1.0 - 0.35*edge) + vec3(0.6)*edge*0.4, 1.0); return; }
+      else if (uT==42) { vec2 d = (p-0.5)*vec2(asp,1.0); float r = length(d); float n = fbm(p*vec2(4.0,5.0) + vec2(q*1.5, -q)); float rad = q*1.25 - 0.15;
+        m = smoothstep(rad + 0.06, rad - 0.12, r + (n-0.5)*0.35); float fog = exp(-pow((r + (n-0.5)*0.35 - rad)*5.5, 2.0))*(0.55 + 0.45*fbm(p*7.0 + q*2.0)) + (1.0-abs(q*2.0-1.0))*0.25*n;
+        o = vec4(mix(mix(A, B, m), vec3(0.97,0.97,0.98), clamp(fog, 0.0, 0.92)), 1.0); return; }
+      else if (uT==43) { bool inB = pb.y >= 0.0 && pb.y <= 1.0 && aux > 0.0; float sk = p.x + (p.y-0.5)*0.45; float de = min(abs(sk-0.36), abs(sk-0.68)); float edge = (1.0 - smoothstep(0.0, 0.006, de))*step(0.02, aux)*(1.0 - smoothstep(0.85, 1.0, q));
+        vec3 bg = A*0.55; o = vec4(mix(bg, B, inB ? 1.0 : 0.0) + vec3(0.9)*edge*0.6, 1.0); return; }
+      else if (uT==44) { vec3 bg = mix(vec3(0.20,0.12,0.38), vec3(0.42,0.30,0.55), p.y) + 0.08*vec3(fbm(p*3.0+q)); bg *= 0.9;
+        vec2 hA = vec2(0.5*sA, 0.5*sA), hB = vec2(0.5*sB, 0.5*sB); vec2 qa = abs(p - cA), qb = abs(p - cB);
+        float inA = step(qa.x, hA.x)*step(qa.y, hA.y), inBB = step(qb.x, hB.x)*step(qb.y, hB.y);
+        float dA = max(qa.x - hA.x, qa.y - hA.y), dB = max(qb.x - hB.x, qb.y - hB.y);
+        vec3 neon = mix(vec3(1.0,0.25,0.85), vec3(0.25,0.75,1.0), p.y);
+        float gA = exp(-abs(dA)*90.0)*(sA < 0.99 ? 1.0 : 0.0), gB = exp(-abs(dB)*90.0)*(sB < 0.99 ? 1.0 : 0.0);
+        vec3 c0 = bg; if (inA > 0.5) c0 = A; if (inBB > 0.5) c0 = B;
+        o = vec4(c0 + neon*(gA + gB)*0.9, 1.0); return; }
+      else if (uT==45) { float fr = q*1.25 - 0.1; m = step(p.y, fr); vec3 c0 = mix(A, B, m); o = vec4(c0*vec3(1.0 + aux*0.25, 1.0 - aux*0.15, 1.0 + aux*0.35) + vec3(0.12)*aux*step(0.5, fract(p.y*uRes.y*0.25)), 1.0); return; }
+      else if (uT==46) { m = smoothstep(0.35, 0.65, q); float g = 1.0-abs(q*2.0-1.0); o = vec4(mix(A, B, m) + vec3(0.08)*g, 1.0); return; }
+      else if (uT==47) { m = smoothstep(0.05, -0.05, aux); float w = exp(-aux*aux*30.0); vec3 rb = 0.5 + 0.5*cos(6.2832*(p.x*1.3 + p.y*0.7 + vec3(0.0, 0.33, 0.67) - q)); o = vec4(mix(A, B, m) + rb*w*0.55, 1.0); return; }
+      else if (uT==48) { float c = p.x + abs(p.y - 0.5)*0.7; float fr = q*1.75 - 0.35; m = step(c, fr); float fl = exp(-pow((c - fr)*28.0, 2.0)); o = vec4(mix(A, B, m) + vec3(1.0)*fl*0.85, 1.0); return; }
+      else if (uT==49) { m = smoothstep(0.38, 0.62, q); float g = exp(-pow((q-0.5)*7.0, 2.0)); o = vec4(mix(A, B, m) + vec3(g*0.45), 1.0); return; }
+      else if (uT==50) { float e = q*q*(3.0-2.0*q); float g = 1.0-abs(q*2.0-1.0); o = vec4(A*(1.0-e)*(1.0 - 0.25*g) + B*e + (A*0.35*(1.0-e) + B*0.35*e)*g*0.6, 1.0); return; }
       else if (uT==35) { vec2 cell = floor(p*vec2(12.0,21.0)); m = clamp((q*1.15 - hash(cell))*20.0, 0.0, 1.0); }
       o = vec4(mix(A, B, m), 1.0);
     }
@@ -3441,7 +3522,7 @@ void main(){
   o = vec4(clamp(c,0.0,1.0),1.0);
 }`;
   const TCODE = { fade: 0, fadeslow: 0, fadeblack: 1, fadewhite: 2, fadegrays: 3, slideleft: 4, slideup: 5, smoothleft: 6, smoothright: 7, smoothup: 8, wipeleft: 9, circleopen: 10, circleclose: 11, vertopen: 12, radial: 13, pixelize: 14, squeezeh: 15, hblur: 16, diagtl: 17, hlslice: 18, distance: 19, zoomin: 20 };
-  const XCODE = { paint: 21, ink: 22, page: 23, split: 24, slices: 25, overlay: 26, diamond: 27, blinds: 28, pieces: 31, shatter: 32, strips: 33, stripsh: 34, mosaic: 35, smoke: 36, half: 37, softpush: 38 };
+  const XCODE = { paint: 21, ink: 22, page: 23, split: 24, slices: 25, overlay: 26, diamond: 27, blinds: 28, pieces: 31, shatter: 32, strips: 33, stripsh: 34, mosaic: 35, smoke: 36, half: 37, softpush: 38, wave: 40, slicediag: 41, smokeportal: 42, tilt: 43, neon: 44, scanglitch: 45, ripple: 46, rainbow: 47, chevron: 48, blurzoom: 49, ghost: 50 };
   const LUT_NAMES = Object.keys(S.LUTS);
 
   function make(canvas) {
@@ -3972,8 +4053,9 @@ const TL = (() => {
     const cv = T.cv; if (!cv) return; const dpr = window.devicePixelRatio || 1;
     // bố cục làn theo chiều cao có sẵn (điện thoại gọn hơn)
     const avail = cv.parentElement.clientHeight || 192;
-    if (avail < 190) Object.assign(L, { ruler: 0, rulerH: 18, sec: 19, secH: 7, vid: 29, vidH: 46, tit: 78, titH: 16, sfx: 96, sfxH: 10, mus: 110, musH: Math.max(30, avail - 114), H: avail });
-    else Object.assign(L, { ruler: 0, rulerH: 20, sec: 22, secH: 10, vid: 36, vidH: 58, tit: 98, titH: 18, sfx: 120, sfxH: 12, mus: 136, musH: Math.min(56, avail - 140), H: Math.min(avail, 196) });
+    // dòng ảnh/video cao (dễ chọn, kéo), dòng nhạc mỏng
+    if (avail < 190) { const vh = Math.max(56, Math.min(72, avail - 120)); Object.assign(L, { ruler: 0, rulerH: 18, sec: 19, secH: 7, vid: 29, vidH: vh, tit: 31 + vh, titH: 16, sfx: 49 + vh, sfxH: 8, mus: 59 + vh, musH: Math.max(20, Math.min(28, avail - 61 - vh)), H: avail }); }
+    else Object.assign(L, { ruler: 0, rulerH: 20, sec: 22, secH: 10, vid: 36, vidH: 74, tit: 114, titH: 18, sfx: 136, sfxH: 10, mus: 150, musH: Math.min(30, avail - 152), H: Math.min(avail, 184) });
     const W = cv.parentElement.clientWidth, H = L.H; T.W = W;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const g = T.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -4002,7 +4084,8 @@ const TL = (() => {
         g.restore();
         if (st.sel && st.sel.type === 'slot' && st.sel.i === i) { const hw = gripW(); g.fillStyle = '#ffffff'; g.strokeStyle = '#ffffff'; g.lineWidth = 2; rr(g, x0 + 1, L.vid + 1, w - 2, L.vidH - 2, 4); g.stroke();
           const grip = (gx, on) => { if (!on) return; g.fillStyle = '#ffffff'; rr(g, gx, L.vid, hw, L.vidH, 3); g.fill(); g.fillStyle = '#1a1a1d'; const cy = L.vid + L.vidH / 2; g.fillRect(gx + hw / 2 - 1, cy - 7, 2, 14); };
-          grip(x0, canTrim(i, 'L')); grip(x0 + w - hw, canTrim(i, 'R')); }
+          grip(x0, canTrim(i, 'L')); grip(x0 + w - hw, canTrim(i, 'R'));
+          if (T.drag && T.drag.kind === 'edge') { const lbl = s.dur.toFixed(1) + 's'; g.font = '600 11px system-ui'; const tw = g.measureText(lbl).width + 10; const lx = Math.max(x0 + 2, Math.min(x0 + w - tw - 2, x0 + w / 2 - tw / 2)); g.fillStyle = 'rgba(0,0,0,.75)'; rr(g, lx, L.vid + 3, tw, 16, 4); g.fill(); g.fillStyle = '#fff'; g.fillText(lbl, lx + 5, L.vid + 15); } }
         if (T.drag && T.drag.kind === 'slot' && T.drag.over === i && T.drag.from !== i) { g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; rr(g, x0 + 1, L.vid + 1, w - 2, L.vidH - 2, 4); g.stroke(); }
         if (w > 26) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x0 + 2, L.vid + L.vidH - 15, 18 + (s.velocity ? 12 : 0), 13); g.fillStyle = '#fff'; g.font = '10px system-ui'; g.fillText(String(i + 1) + (s.velocity ? ' ⏩' : ''), x0 + 5, L.vid + L.vidH - 5); }
         if (s.lockFx && w > 14) { g.fillStyle = '#1fd1c1'; g.beginPath(); g.arc(x0 + w - 7, L.vid + 7, 3.5, 0, 7); g.fill(); }
@@ -4040,6 +4123,7 @@ const TL = (() => {
     g.fillStyle = '#e8f8f6'; g.font = '600 11px system-ui'; const lbl = '♪ ' + (st.musicName || '') + '  ·  ' + fmt(a) + ' – ' + fmt(b) + ' (' + Math.round(b - a) + ' giây)';
     g.fillText(lbl, Math.max(4, X(a)) + 12, y0 + 13);
     // vạch thả / đầu phát
+    if (T.drag && T.drag.kind === 'edge' && T.drag.snapAt != null) { const sx = X(T.drag.snapAt); g.strokeStyle = '#ffd43b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, L.ruler); g.lineTo(sx, L.H); g.stroke(); }
     if (T.audition != null) { const x = X(T.audition); g.strokeStyle = '#1fd1c1'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, L.mus); g.lineTo(x, H); g.stroke(); }
     if (p) { const x = X(ws() + (PLAY.P.T || 0)); const on = T.drag && T.drag.kind === 'scrub'; g.strokeStyle = '#fff'; g.lineWidth = on ? 2.5 : 2; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, H); g.stroke(); g.fillStyle = '#fff'; rr(g, x - 7, 0, 14, 16, 4); g.fill(); g.fillStyle = '#0f0f11'; g.fillRect(x - 0.75, 4, 1.5, 8); }
   }
@@ -4047,7 +4131,8 @@ const TL = (() => {
 
   // ---------- tương tác ----------
   // chỉ hiện nút chuyển cảnh khi hai đoạn đủ rộng (hoặc đang chọn), tránh rối khi thu nhỏ
-  const gripW = () => (T.touch ? 16 : 12);
+  const gripW = () => (T.touch ? 8 : 6); // tay cầm mảnh như CapCut; vùng bấm rộng hơn phần vẽ
+  const gripHit = () => (T.touch ? 20 : 12);
   function canTrim(i, side) { const p = st.plan; if (!p || !p.slots[i]) return false; if (p.manual) return true; return side === 'L' ? i > 0 : i + 1 < p.slots.length; }
   function jVis(k) { const p = st.plan; return !!(p && p.slots[k]); } // luôn hiện nút chuyển cảnh
   function hit(x, y) {
@@ -4061,7 +4146,7 @@ const TL = (() => {
     }
     if (!p) return { kind: 'empty', t };
     if (y >= L.vid && y < L.vid + L.vidH) {
-      if (st.sel && st.sel.type === 'slot' && p.slots[st.sel.i]) { const i = st.sel.i, s = p.slots[i]; const xa = X(s.t0), xb = X(s.t1), hw = gripW() + (T.touch ? 6 : 2);
+      if (st.sel && st.sel.type === 'slot' && p.slots[st.sel.i]) { const i = st.sel.i, s = p.slots[i]; const xa = X(s.t0), xb = X(s.t1), hw = gripHit();
         const onJ = Math.abs(y - (L.vid + L.vidH / 2)) < (T.touch ? 14 : 10); // giữa mép là nút chuyển cảnh
         if (canTrim(i, 'L') && x >= xa - 4 && x <= xa + hw && !(onJ && i > 0)) return { kind: 'trim', i, side: 'L' };
         if (canTrim(i, 'R') && x >= xb - hw && x <= xb + 4 && !(onJ && i + 1 < p.slots.length)) return { kind: 'trim', i, side: 'R' }; }
@@ -4141,7 +4226,14 @@ const TL = (() => {
     if (d.kind === 'slot') { const t = tAt(x); const i = st.plan.slots.findIndex((s) => t >= s.t0 && t < s.t1); d.over = i; draw(); return; }
     if (d.kind === 'edge') {
       let t = clamp(tAt(x), d.lo, d.hi);
-      if (!e.altKey) { const bs = (st.music && st.music.beats) || []; let best = null; for (const q of bs) if (Math.abs(X(q) - x) < 9 && (best == null || Math.abs(q - t) < Math.abs(best - t))) best = q; if (best != null && best > d.lo && best < d.hi) t = best; }
+      // hít nam châm kiểu CapCut: đầu phát và mép các đoạn khác (Auto: thêm nhịp nhạc); giữ Alt để tắt
+      if (!e.altKey) {
+        const p = st.plan, cand = [ws() + (PLAY.P.T || 0)];
+        p.slots.forEach((q, j) => { if (!d.man || j !== d.man.i) { cand.push(q.t0, q.t1); } });
+        if (!p.manual) ((st.music && st.music.beats) || []).forEach((q) => cand.push(q));
+        let best = null; for (const q of cand) if (Math.abs(X(q) - x) < 7 && (best == null || Math.abs(q - t) < Math.abs(best - t))) best = q;
+        if (best != null && best > d.lo && best < d.hi) { t = best; d.snapAt = best; } else d.snapAt = null;
+      }
       if (d.man) { T.cb.manualEdgeMove(d.man, t); d.moved = true; draw(); return; }
       const a = st.plan.slots[d.k], b = st.plan.slots[d.k + 1]; a.t1 = +t.toFixed(3); a.dur = +(a.t1 - a.t0).toFixed(3); b.t0 = a.t1; b.dur = +(b.t1 - b.t0).toFixed(3); d.moved = true;
       T.cb.edgeMove && T.cb.edgeMove(d.k); draw(); return;
@@ -4173,7 +4265,7 @@ const TL = (() => {
       else if (!d.moved) { T.cb.select({ type: 'slot', i: h.i }); T.cb.seek(Math.max(0, st.plan.slots[h.i].t0 - st.plan.music.start + 0.02)); }
       draw(); return;
     }
-    if (d.kind === 'edge') { if (d.moved) T.cb.edgeDone(d.k, d.snap); T.drag = null; draw(); return; }
+    if (d.kind === 'edge') { T.drag = null; if (d.moved) T.cb.edgeDone(d.k, d.snap); draw(); return; }
     if (d.kind === 'title') { if (d.moved) T.cb.titlesChanged(true, d.snap); else { const q = st.plan.titles.find((t) => t.id === h.id); T.cb.seek(q.start + Math.min(0.8, q.dur / 2)); } draw(); return; }
     if (!d.moved) {
       if (h.kind === 'sfx') T.cb.select({ type: 'sfx', k: h.k });
@@ -4715,6 +4807,8 @@ const FX = (() => {
   // ---------- chuyển cảnh (đặt tay giữa hai đoạn, thời lượng cố định, không đập theo nhạc) ----------
   const T_ = (id, vi, cat) => ({ id, vi, cat });
   const TRANS = [
+    T_('wave-wash', 'Sóng biển', 'trend'), T_('slice-diag', 'Lát cắt chéo', 'trend'), T_('smoke-portal', 'Cổng khói mờ', 'trend'), T_('tilt-panels', 'Tầm nhìn nghiêng', 'trend'), T_('neon-cards', 'Lật thẻ Neon', 'trend'), T_('scan-glitch', 'Lỗi quét dòng', 'trend'),
+    T_('ripple-memory', 'Ký ức gợn sóng', 'trend'), T_('rainbow-shift', 'Độ lệch cầu vồng', 'trend'), T_('chevron-flash', 'Chevron Flash', 'trend'), T_('blur-zoom-out', 'Blur Zoom ra', 'trend'), T_('ghost-shift', 'Dịch chuyển dư ảnh', 'trend'),
     T_('cut', 'Không', 'basic'), T_('dissolve', 'Mờ dần', 'basic'), T_('blur-dissolve', 'Mờ nhòe', 'basic'), T_('dip-black', 'Qua đen', 'basic'), T_('flash', 'Chớp trắng', 'basic'), T_('fade-gray', 'Qua xám', 'basic'), T_('mix', 'Hòa trộn', 'basic'),
     T_('whip-blur-left', 'Quét trái', 'move'), T_('whip-blur-right', 'Quét phải', 'move'), T_('whip-blur-up', 'Quét lên', 'move'), T_('slide-left', 'Trượt', 'move'), T_('slide-up', 'Đẩy lên', 'move'), T_('merge-push', 'Đẩy ngang', 'move'), T_('smooth-left', 'Lướt', 'move'),
     T_('zoom-blur', 'Zoom mờ', 'zoom'), T_('zoomin', 'Phóng vào', 'zoom'), T_('flash-zoom', 'Zoom chớp', 'zoom'), T_('zoom-spin', 'Xoay zoom', 'zoom'), T_('spin-left', 'Xoay trái', 'zoom'), T_('spin-right', 'Xoay phải', 'zoom'), T_('zoom-out-in', 'Thu – phóng', 'zoom'),
@@ -4723,7 +4817,7 @@ const FX = (() => {
     T_('pieces-in', 'Ghép mảnh', 'piece'), T_('shatter', 'Vỡ mảnh', 'piece'), T_('strips-in', 'Dải dọc', 'piece'), T_('strips-h', 'Dải ngang', 'piece'), T_('mosaic', 'Khảm ô', 'piece'),
     T_('glitch', 'Glitch', 'fx'), T_('rgb-split', 'Tách RGB', 'fx'), T_('pixelize', 'Điểm ảnh', 'fx'), T_('light-leak', 'Lóa sáng', 'fx'), T_('film-burn', 'Cháy phim', 'fx'), T_('paint', 'Loang màu', 'fx'), T_('ink', 'Mực loang', 'fx'), T_('page', 'Lật trang', 'fx'), T_('stretch', 'Kéo giãn', 'fx'), T_('squeeze', 'Ép', 'fx'),
   ].filter((x) => S.TRANSITIONS[x.id]);
-  const TCATS = [['basic', 'Cơ bản'], ['soft', 'Mềm mại'], ['piece', 'Ghép mảnh'], ['move', 'Chuyển động'], ['zoom', 'Zoom & xoay'], ['shape', 'Hình học'], ['fx', 'Hiệu ứng']];
+  const TCATS = [['trend', 'Thịnh hành'], ['basic', 'Cơ bản'], ['soft', 'Mềm mại'], ['piece', 'Ghép mảnh'], ['move', 'Chuyển động'], ['zoom', 'Zoom & xoay'], ['shape', 'Hình học'], ['fx', 'Hiệu ứng']];
   const TBY = Object.fromEntries(TRANS.map((x) => [x.id, x]));
   function transTarget() {
     if (!st.plan) return null; const n = st.plan.slots.length; if (n < 2) return null;
@@ -4761,12 +4855,19 @@ const FX = (() => {
     const head = el('div', { class: compact ? 'fxdockhead' : 'fxhead' });
     if (!p || k == null) { head.append(el('div', { class: 'fxnote', style: 'flex:1' }, 'Chuyển cảnh đặt giữa hai đoạn. Tạo video trước, rồi bấm vào ô vuông nhỏ giữa hai đoạn trên timeline.')); el0.append(head); return; }
     const cur = p.slots[k].transitionIn;
-    const durIn = el('input', { type: 'range', min: 0.1, max: 1.5, step: 0.05, value: cur.dur || st.transDur || 0.5, style: 'flex:1;min-width:60px' });
+    const durIn = el('input', { type: 'range', min: 0.1, max: 2.8, step: 0.05, value: cur.dur || st.transDur || 0.5, style: 'flex:1;min-width:60px' });
     const lab = el('span', { class: 'small muted', style: 'width:38px;text-align:right' }, (cur.dur || st.transDur || 0.5).toFixed(1) + 's');
     durIn.oninput = () => { lab.textContent = (+durIn.value).toFixed(1) + 's'; }; durIn.onchange = () => setTransDur(+durIn.value, false);
     const nav = (d, t) => el('button', { class: 'ib small boxed', title: d < 0 ? 'Chỗ nối trước' : 'Chỗ nối sau', onclick: () => stepJunction(d) }, el('span', {}, t));
-    const row = el('div', { style: 'display:flex;align-items:center;gap:6px;flex:1;min-width:0' }, nav(-1, '‹'), el('span', { class: 'small', style: 'white-space:nowrap' }, k + ' → ' + (k + 1)), nav(1, '›'), durIn, lab,
-      el('button', { class: 'btn small', style: 'flex:none', onclick: () => chooseTrans(cur.type || 'cut', true) }, 'Áp tất cả'));
+    const all = el('button', { class: 'btn small', style: 'flex:none', onclick: () => chooseTrans(cur.type || 'cut', true) }, 'Áp tất cả');
+    if (compact) {
+      // điện thoại: giống CapCut — chỗ nối ở trên, thanh thời lượng nằm dưới cùng
+      head.append(el('div', { style: 'display:flex;align-items:center;gap:6px;flex:1;min-width:0' }, nav(-1, '‹'), el('span', { class: 'small', style: 'white-space:nowrap' }, 'Chỗ nối ' + k + ' → ' + (k + 1)), nav(1, '›'), el('div', { style: 'flex:1' }), all));
+      el0.append(head);
+      el0._durRow = el('div', { class: 'trdur' }, el('span', { class: 'small muted' }, '0.1s'), durIn, el('span', { class: 'small muted' }, '2.8s'), lab);
+      return;
+    }
+    const row = el('div', { style: 'display:flex;align-items:center;gap:6px;flex:1;min-width:0' }, nav(-1, '‹'), el('span', { class: 'small', style: 'white-space:nowrap' }, k + ' → ' + (k + 1)), nav(1, '›'), durIn, lab, all);
     head.append(row);
     el0.append(head);
   }
@@ -4804,7 +4905,7 @@ const FX = (() => {
     const tile = el('div', { class: 'fxt' + (sel ? ' sel' : ''), onclick: () => chooseTrans(x.id, false) }, el('div', { class: 'cv' }, cv, x.id === 'cut' ? el('div', { class: 'nx' }, icEl('x', 24)) : null), el('div', { class: 'lb2' }, x.vi));
     tile.dataset.p = 'tr:' + x.id; tile._cv = cv; tile._g = cv.getContext('2d'); R.tiles.add(tile); R.io.observe(tile); return tile;
   }
-  let tcat = 'basic';
+  let tcat = 'trend';
   function transGallery(el0, compact, headOnly) {
     ensure(); refreshSrc(); R.pairKey = null;
     transHead(el0, compact); if (st.plan && !headOnly) el0.append(endRow());
@@ -4812,7 +4913,8 @@ const FX = (() => {
     const k = transTarget(); const cur = st.plan && k != null ? st.plan.slots[k].transitionIn.type : null;
     if (compact) {
       el0.append(el('div', { class: 'fxchips' }, ...TCATS.map(([c, n]) => el('span', { class: c === tcat ? 'sel' : '', onclick: () => { tcat = c; render(); } }, n))));
-      const g = el('div', { class: 'fxstrip' }); TRANS.filter((x) => x.cat === tcat).forEach((x) => g.append(transTile(x, cur === x.id, true))); el0.append(g);
+      const g = el('div', { class: 'trgrid' }); TRANS.filter((x) => x.cat === tcat).forEach((x) => g.append(transTile(x, cur === x.id, true))); el0.append(g);
+      if (el0._durRow) el0.append(el0._durRow);
     } else {
       for (const [c, n] of TCATS) { el0.append(el('div', { class: 'fxcat' }, n)); const g = el('div', { class: 'fxg2' }); TRANS.filter((x) => x.cat === c).forEach((x) => g.append(transTile(x, cur === x.id))); el0.append(g); }
     }
@@ -4965,7 +5067,7 @@ function manualMove(a, b) { commit(() => { const p = st.plan; const [s] = p.slot
 // kéo mép: mặc định cắt đuôi đoạn bên trái; nếu đang chọn đoạn bên phải thì cắt đầu đoạn đó (đẩy nội dung, như CapCut)
 // cắt mép kiểu CapCut: kéo mép trái/phải của một đoạn, các đoạn sau tự dồn theo
 function manualTrimStart(i, side) {
-  const s = st.plan.slots[i]; return { i, side, bound: side === 'L' ? s.t0 : s.t1, dur: s.dur, src: s.clip.srcStart || 0, max: srcMax(s) };
+  const s = st.plan.slots[i]; return { i, side, bound: side === 'L' ? s.t0 : s.t1, dur: s.dur, src: s.clip.srcStart || 0, max: srcMax(s), t1: s.t1 };
 }
 function manualTrimMove(d, t) {
   const p = st.plan, s = p.slots[d.i]; if (!s) return; const delta = t - d.bound;
@@ -4973,6 +5075,11 @@ function manualTrimMove(d, t) {
     const sp = s.clip.speed || 1; let dl = Math.min(delta, d.dur - 0.2);
     if (!s.clip.isImage) dl = Math.max(dl, -d.src / sp, d.dur - d.max); else dl = Math.max(dl, -60);
     s.dur = +(d.dur - dl).toFixed(3); if (!s.clip.isImage) s.clip.srcStart = +(d.src + dl * sp).toFixed(3);
+    // như CapCut: mép trái chạy theo con trỏ, các đoạn khác đứng yên; thả tay mới dồn khoảng trống
+    if (dl < 0) { s.velocity = null; manualReflow(); PLAY.setPlan(p); PLAY.refresh(); return; } // kéo dài sang trái: các đoạn sau dồn theo
+    { const nd = s.dur; s.dur = d.dur; manualReflow(); s.dur = nd; } // các đoạn khác về đúng chỗ cũ
+    s.t1 = d.t1; s.t0 = +(d.t1 - s.dur).toFixed(3); if (!s.clip.isImage) s.clip.srcEnd = +((s.clip.srcStart || 0) + s.dur * (s.clip.speed || 1)).toFixed(3);
+    s.velocity = null; PLAY.setPlan(p); PLAY.refresh(); return;
   } else s.dur = +Math.max(0.2, Math.min(d.max, d.dur + delta)).toFixed(3);
   s.velocity = null; manualReflow(); PLAY.setPlan(p); PLAY.refresh();
 }
@@ -5052,11 +5159,11 @@ function bind() {
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dragover'); });
   document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dragover'); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
   $$('#libTabs .tab').forEach((t) => (t.onclick = () => libTab(t.dataset.t)));
-  $('#selPlatform').onchange = (e) => { st.settings.platform = e.target.value; layout(); if (st.plan) build(false); };
+  $('#selPlatform').onchange = (e) => setPlatform(e.target.value);
   $('#selDur').append(el('option', { value: 'custom' }, 'Tùy chỉnh…'));
   $('#selDur').onchange = (e) => { if (e.target.value === 'custom') { askDuration(); return; } st.settings.duration = +e.target.value; syncPicks(); durChanged(); };
   $('#bHelp').onclick = showGuide;
-  $('#bLic').classList.remove('hide'); $('#bLic').onclick = () => showLicense();
+  $('#bLic').classList.remove('hide'); $('#bLic').onclick = () => showSettings();
   if (!(window.HVN && HVN.license)) setTimeout(() => WLIC.recheck().catch(() => {}), 4000);
   if (window.HVN) HVN.getDir().then((d) => { st.exportDirName = d; }).catch(() => {});
   DB.get('exportDir').then((h) => { if (h && h.name) st.exportDirName = h.name; }).catch(() => {});
@@ -5094,12 +5201,14 @@ function bind() {
 }
 
 function mobile(which) {
+  if (which === 'settings') { showSettings(); return; }
+  if (which === 'edit' && st.sel && (st.sel.type === 'trans' || st.sel.type === 'music' || st.sel.type === 'sfx')) { st.sel = null; renderInspector(); TL.draw(); }
   if (which && $('#mobnav button.on') && $('#mobnav button.on').dataset.m === which) which = null; // bấm lại thì đóng
   const lib = ['media', 'music', 'text'].includes(which); if (which === 'fx' || which === 'trans') st.dockMode = which;
   $$('#mobnav button').forEach((b) => b.classList.toggle('on', b.dataset.m === which));
   $('#lib').classList.toggle('open', !!which && lib);
   $('#insp').classList.toggle('open', which === 'edit');
-  $('#fxdock').classList.toggle('hide', which !== 'fx' && which !== 'trans');
+  $('#fxdock').classList.toggle('hide', which !== 'fx' && which !== 'trans'); $('#fxdock').classList.toggle('tall', which === 'trans');
   if (which && lib) libTab(which);
   if (which === 'fx' || which === 'trans') FX.render();
 }
@@ -5117,7 +5226,7 @@ function askDuration() {
   modal(el('div', { class: 'box durbox' }, el('h3', {}, 'Độ dài video', el('span', { onclick: () => { modal(null); setDurOption(st.settings.duration); } }, '✕')),
     el('div', { class: 'meta' }, 'Nhập số giây (3 – 900). AI sẽ chọn đoạn nhạc hay nhất đúng độ dài này; nếu bài nhạc ngắn hơn sẽ lấy cả bài.'), inp, quick,
     el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn primary', onclick: ok }, 'Áp dụng'))));
-  setTimeout(() => inp.focus(), 50);
+  if (!asSettings && !isMobile()) setTimeout(() => inp.focus(), 50);
 }
 function applyModeUi() {
   const man = isManual(); document.body.classList.toggle('manual', man);
@@ -5164,7 +5273,8 @@ function syncZoom() { if (st._zoomRg) st._zoomRg.value = Math.log2(TL.T.pps); }
 
 // khung xem trước đúng tỉ lệ nền tảng
 function layout() {
-  const pf = S.PLATFORMS[st.settings.platform]; const stg = $('#stage');
+  ensureCustomRatio();
+  const pf = S.PLATFORMS[st.settings.platform] || S.PLATFORMS.tiktok; const stg = $('#stage');
   const W = stg.clientWidth - 16, H = stg.clientHeight - 16; if (W <= 0 || H <= 0) return;
   const ar = pf.w / pf.h; let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; }
   const f = $('#frame'); f.style.width = Math.round(w) + 'px'; f.style.height = Math.round(h) + 'px';
@@ -5553,7 +5663,7 @@ function deleteSlot(i) {
 function edgeMove() { PLAY.setPlan(st.plan); PLAY.refresh(); }
 function edgeDone(k, snap) {
   st.undo.push(snap); st.redo = [];
-  if (st.plan.manual) { PLAY.setPlan(st.plan); afterEdit(true); return; }
+  if (st.plan.manual) { manualReflow(); PLAY.setPlan(st.plan); afterEdit(true); return; }
   const p = st.plan; [k, k + 1].forEach((j) => { const s = p.slots[j]; if (!s) return; if (s.transitionIn && s.transitionIn.dur) s.transitionIn.dur = Math.min(s.transitionIn.dur, s.dur * 0.6, j > 0 ? p.slots[j - 1].dur * 0.6 : 9); });
   PLAY.setPlan(p); [k, k + 1].forEach((j) => { const sh = st.shotById[p.slots[j].clip.shotId]; if (sh && !sh.isImage) { if (p.slots[j].velocity) applySpeedCurve(j, p.slots[j].velocity.kind || 'montage', true); else fitClip(j, sh, p.slots[j].clip.srcStart); } });
   PLAY.setPlan(p); afterEdit(true);
@@ -5626,7 +5736,7 @@ const chips = (items, cur, on) => el('div', { class: 'chips' }, ...items.map(([k
 function renderInspector() {
   const b = $('#inspBody'); b.innerHTML = '';
   const hb = () => el('span', { style: 'float:right;margin-top:-4px;display:flex;gap:6px' }, isMobile() ? el('button', { class: 'btn small', onclick: () => $('#bNew').click() }, icEl('newfile', 14), 'Dự án mới') : null, el('button', { class: 'btn small', onclick: showGuide }, icEl('help', 14), 'Hướng dẫn'));
-  if (!st.plan) { b.append(el('h4', {}, 'Cài đặt dựng', hb()), globalSettings()); return; }
+  if (!st.plan) { b.append(el('h4', {}, 'Tùy chỉnh', hb()), frameSection(), globalSettings()); return; }
   const s = st.sel;
   if (s && s.type === 'slot' && st.plan.slots[s.i]) return slotPanel(b, s.i);
   if (s && s.type === 'title') { const t = st.plan.titles.find((x) => x.id === s.id); if (t) return titlePanel(b, t); }
@@ -5634,7 +5744,7 @@ function renderInspector() {
   if (s && s.type === 'trans' && st.plan.slots[s.k]) { b.append(el('h4', {}, 'Chuyển cảnh')); const g = el('div', {}); FX.transGallery(g, false, true); b.append(g); return; }
   if (s && s.type === 'sfx' && st.plan.sfx[s.k]) return sfxPanel(b, s.k);
   const p = st.plan, d = p.director;
-  b.append(el('h4', {}, 'Video này', hb()));
+  b.append(el('h4', {}, 'Tùy chỉnh', hb()), frameSection());
   const nLock = p.slots.filter((x) => x.lockFx).length;
   if (st.fxAll || nLock || st.oneImage) b.append(el('div', { class: 'grp' }, st.oneImage && st.media[st.oneImage] ? el('div', { class: 'kv' }, 'Chế độ một ảnh', el('b', {}, st.media[st.oneImage].name)) : null,
     st.fxAll ? el('div', { class: 'kv' }, 'Hiệu ứng cả video', el('b', {}, FX.arr(st.fxAll).map((x) => FX.BY[x] ? FX.BY[x].vi : x).join(' + '))) : null, nLock && !st.fxAll ? el('div', { class: 'kv' }, 'Đoạn chọn hiệu ứng tay', el('b', {}, nLock + '/' + p.slots.length)) : null,
@@ -5646,6 +5756,44 @@ function renderInspector() {
   b.append(el('div', { class: 'grp' }, el('label', { class: 'row', style: 'cursor:pointer' }, mixCb, 'Pha trộn phong cách')));
   b.append(el('div', { class: 'meta' }, 'Bấm vào một đoạn trên timeline hoặc bấm thẳng vào ảnh/chữ trên màn hình để chỉnh riêng.'));
   b.append(globalSettings());
+}
+// ---------- khung hình: nền tảng + tỉ lệ (có tỉ lệ tự nhập) ----------
+const RATIOS = [['9:16', 9, 16], ['16:9', 16, 9], ['1:1', 1, 1], ['4:5', 4, 5], ['3:4', 3, 4], ['4:3', 4, 3], ['2:1', 2, 1], ['2.35:1', 2.35, 1]];
+function ratioLabel(a, b) { const f = (x) => String(+(+x).toFixed(2)); return f(a) + ':' + f(b); }
+function ensureCustomRatio() {
+  if (st.settings.platform !== 'custom') return;
+  const [rw, rh] = st.settings.ratio || [9, 16]; const L = 1920; let w, h;
+  if (rw >= rh) { w = L; h = Math.round(L * rh / rw / 2) * 2; } else { h = L; w = Math.round(L * rw / rh / 2) * 2; }
+  const base = S.PLATFORMS[rw > rh ? 'youtube' : 'tiktok'];
+  S.PLATFORMS.custom = Object.assign({}, base, { name: 'Tỉ lệ ' + ratioLabel(rw, rh), w, h, letterbox: 0 });
+}
+function setPlatform(k, ratio) {
+  if (ratio) st.settings.ratio = ratio;
+  st.settings.platform = k; ensureCustomRatio();
+  const sel = $('#selPlatform'); if (k === 'custom' && !sel.querySelector('option[value=custom]')) sel.append(el('option', { value: 'custom' }, 'Tùy chỉnh')); sel.value = k;
+  layout();
+  if (st.plan) { if (st.plan.manual) { commit(() => { st.plan.settings.platform = k; }, false); PLAY.refresh(); GZ.draw(); } else build(false); }
+  renderInspector(); saveSoon();
+}
+function frameSection() {
+  const cur = st.settings.platform; const curR = cur === 'custom' ? st.settings.ratio || [9, 16] : null;
+  const box = (w, h) => { const k = 18 / Math.max(w, h); return el('i', { class: 'arbox', style: `width:${Math.round(w * k)}px;height:${Math.round(h * k)}px` }); };
+  const tile = (on, ic2, name, sub, fn) => el('div', { class: 'artile' + (on ? ' sel' : ''), onclick: fn }, el('div', { class: 'arico' }, ic2), el('div', { class: 'arname' }, name), sub ? el('div', { class: 'arsub' }, sub) : null);
+  const plats = Object.entries(S.PLATFORMS).filter(([k]) => k !== 'custom').map(([k, p]) => tile(cur === k, box(p.w, p.h), p.name.replace('Instagram ', '').replace('YouTube Shorts', 'Shorts').replace('YouTube (ngang)', 'YouTube').replace('Điện ảnh 2.39:1', 'Điện ảnh'), ratioLabel(...simp(p.w, p.h)), () => setPlatform(k)));
+  const rats = RATIOS.map(([n, a, b]) => tile(curR && Math.abs(curR[0] / curR[1] - a / b) < 1e-3, box(a, b), n, null, () => setPlatform('custom', [a, b])));
+  const isOther = curR && !RATIOS.some(([, a, b]) => Math.abs(curR[0] / curR[1] - a / b) < 1e-3);
+  rats.push(tile(isOther, el('span', { class: 'arplus' }, '+'), 'Tùy chỉnh', isOther ? ratioLabel(curR[0], curR[1]) : null, () => askRatio()));
+  return el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Nền tảng'), el('div', { class: 'argrid' }, ...plats), el('div', { class: 'lb', style: 'margin-top:10px' }, 'Tỉ lệ khung hình'), el('div', { class: 'argrid' }, ...rats));
+}
+function simp(w, h) { const g = (a, b) => (b ? g(b, a % b) : a); const d = g(w, h); const a = w / d, b = h / d; return a > 30 || b > 30 ? [+(w / h).toFixed(2), 1] : [a, b]; }
+function askRatio() {
+  const [a0, b0] = st.settings.ratio || [9, 16];
+  const wI = el('input', { type: 'number', min: 1, max: 100, step: 0.01, value: a0, inputmode: 'decimal', style: 'width:90px' }), hI = el('input', { type: 'number', min: 1, max: 100, step: 0.01, value: b0, inputmode: 'decimal', style: 'width:90px' });
+  const ok = () => { const a = Math.max(0.2, Math.min(100, +wI.value || 9)), b = Math.max(0.2, Math.min(100, +hI.value || 16)); const r = a / b; if (r > 4 || r < 0.25) return toast('Tỉ lệ nằm trong khoảng 1:4 đến 4:1', true); modal(null); setPlatform('custom', [a, b]); };
+  modal(el('div', { class: 'box', style: 'max-width:340px' }, el('h3', {}, 'Tỉ lệ tùy chỉnh', el('span', { onclick: () => modal(null) }, '✕')),
+    el('div', { class: 'row', style: 'align-items:center;gap:8px;justify-content:center;margin:6px 0 12px' }, wI, el('b', {}, ':'), hI),
+    el('div', { class: 'meta' }, 'Rộng : Cao, ví dụ 9:16 (dọc), 16:9 (ngang), 5:4.'),
+    el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'btn primary', onclick: ok }, 'Áp dụng'), el('button', { class: 'btn', onclick: () => modal(null) }, 'Hủy'))));
 }
 function globalSettings() {
   const w = el('div', {});
@@ -5854,7 +6002,8 @@ async function licensed() {
   showLicense(L, true); return false;
 }
 function fmtDay(d) { const x = new Date(d * 864e5); return `${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}/${x.getUTCFullYear()}`; }
-async function showLicense(L, forExport) {
+function showSettings() { showLicense(null, false, true); }
+async function showLicense(L, forExport, asSettings) {
   if (!L) { try { L = await LICAPI().license(); } catch (_) { L = { ok: false, mid: '' }; } }
   const close = () => modal(null);
   const msg = el('div', { class: 'small', style: 'min-height:18px;margin:6px 0;color:var(--warn)' });
@@ -5869,11 +6018,12 @@ async function showLicense(L, forExport) {
   } }, 'Kích hoạt');
   const status = L.ok ? el('div', { class: 'okbox' }, '✓ Đã kích hoạt' + (L.name ? ' · ' + L.name : ''), el('br'), L.exp ? `Còn ${L.days} ngày (đến ${fmtDay(L.exp)})` : 'Thời hạn: Vĩnh viễn')
     : el('div', { class: 'warnbox' }, forExport ? 'Bản dùng thử: dựng và chỉnh sửa đầy đủ. Cần kích hoạt để xuất video.' : 'Chưa kích hoạt · bản dùng thử');
-  modal(el('div', { class: 'box', style: 'max-width:440px' }, el('h3', {}, 'Bản quyền', el('span', { onclick: close }, '✕')), status,
+  const ver = (window.HVN ? 'Bản cài Windows' : 'Bản web') + ' · 2.1';
+  modal(el('div', { class: 'box', style: 'max-width:440px' }, el('h3', {}, asSettings ? 'Cài đặt' : 'Bản quyền', el('span', { onclick: close }, '✕')), asSettings ? el('div', { class: 'lb small muted', style: 'margin-bottom:6px' }, 'Bản quyền') : null, status,
     el('div', { class: 'lb small muted' }, 'Mã máy'), midBox,
     el('div', { class: 'lb small muted', style: 'margin-top:12px' }, L.ok ? 'Nhập key khác' : 'Key kích hoạt'), inp, msg,
     el('div', { class: 'row' }, act, el('button', { class: 'btn', onclick: close }, L.ok ? 'Đóng' : 'Dùng thử tiếp')),
-    el('div', { class: 'small muted', style: 'margin-top:12px' }, 'HV Auto Cut · Liên hệ nhận key ' + CONTACT)));
+    asSettings ? el('div', { class: 'grp', style: 'margin-top:14px' }, el('div', { class: 'lb small muted' }, 'Thông tin'), el('div', { class: 'kv' }, 'Phần mềm', el('b', {}, 'HV Auto Cut')), el('div', { class: 'kv' }, 'Phiên bản', el('b', {}, ver)), el('div', { class: 'kv' }, 'Liên hệ nhận key', el('b', {}, CONTACT))) : el('div', { class: 'small muted', style: 'margin-top:12px' }, 'HV Auto Cut · Liên hệ nhận key ' + CONTACT)));
   setTimeout(() => inp.focus(), 50);
 }
 async function showExport() {
@@ -6022,7 +6172,7 @@ async function loadProject(pj) {
   if ((pj.v || 1) < 2) { st.settings.sfx = false; if (pj.plan) { pj.plan.sfx = []; pj.plan.settings.sfx = false; } } // bản cũ: bỏ tiếng chuyển cảnh
   if (pj.plan) pj.plan.sfx = (pj.plan.sfx || []).filter((e) => !['whoosh', 'swipe', 'shutter', 'glitch', 'shimmer', 'pop'].includes(e.type) || pj.plan.settings.sfx);
   syncPicks(); applyModeUi();
-  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; $('#selPlatform').value = st.settings.platform; setDurOption(st.settings.duration);
+  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; if (st.settings.platform === 'custom' && !$('#selPlatform option[value=custom]')) $('#selPlatform').append(el('option', { value: 'custom' }, 'Tùy chỉnh')); $('#selPlatform').value = st.settings.platform; setDurOption(st.settings.duration);
   PLAY.setMedia(st.media); rebuildShots(); renderLib(); probePump();
   const mf = await DB.get('music');
   if (mf) {
