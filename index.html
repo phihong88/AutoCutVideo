@@ -1047,7 +1047,7 @@ function stylePools(platform, theme, style) {
 
 // Tâm khung: ưu tiên khuôn mặt trong đoạn được dùng, nếu không có thì dùng vùng nổi bật.
 function faceCenter(shot, from, to) {
-  const fs = (shot.faces || []).filter((f) => shot.isImage || (f.t >= from - 0.3 && f.t <= to + 0.3));
+  const fs = (shot.faces || []).filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y) && (shot.isImage || (f.t >= from - 0.3 && f.t <= to + 0.3)));
   if (fs.length) {
     const xs = fs.map((f) => f.x).sort((a, b) => a - b), ys = fs.map((f) => f.y).sort((a, b) => a - b);
     return { x: +xs[Math.floor(xs.length / 2)].toFixed(3), y: +Math.min(0.85, Math.max(0.15, ys[Math.floor(ys.length / 2)] + 0.04)).toFixed(3), face: true };
@@ -1155,7 +1155,7 @@ function assignClips(slots, shots, music, theme, opts, rand, dir) {
     const out = { shotId: shot.id, file: shot.file, isImage: shot.isImage, hasAudio: !!shot.hasAudio, srcStart: +w.from.toFixed(3), srcEnd: +w.to.toFixed(3), speed: +sp.toFixed(3), subjectX: subj.x, subjectY: subj.y, face: subj.face, motion: shot.motion, pan: shot.pan, thumb: shot.thumb, width: shot.width, height: shot.height };
     // phóng vào mặt người khi mặt nhỏ trong khung (cận mặt kiểu TikTok)
     if (dir && dir.faceZoom && subj.face && !shot.isImage) {
-      const fs = (shot.faces || []).filter((f) => f.t >= w.from - 0.3 && f.t <= w.to + 0.3).map((f) => f.w).sort((a, b) => a - b);
+      const fs = (shot.faces || []).filter((f) => f && Number.isFinite(f.w) && f.t >= w.from - 0.3 && f.t <= w.to + 0.3).map((f) => f.w).sort((a, b) => a - b);
       const fw = fs.length ? fs[Math.floor(fs.length / 2)] : 0.3;
       if (fw < 0.2 && (slot.role === 'hook' || ['drop', 'chorus'].includes(slot.section) || slot.velocity)) out.scale = +Math.min(1.7, Math.max(1, 0.3 / fw)).toFixed(2);
     }
@@ -2887,7 +2887,10 @@ const AN = (() => {
     return { n: Math.round(med(list.map((f) => f.n))), x1: med(list.map((f) => f.x1)), y1: med(list.map((f) => f.y1)), x2: med(list.map((f) => f.x2)), y2: med(list.map((f) => f.y2)), cx: med(list.map((f) => f.cx)), cy: med(list.map((f) => f.cy)), mh: med(list.map((f) => f.mh)), faces: list[0].faces };
   }
   function applyFace(sh, F) {
-    if (!F) return; sh.faceU = { n: F.n, x1: F.x1, y1: F.y1, x2: F.x2, y2: F.y2, cx: F.cx, cy: F.cy, mh: F.mh }; sh.faces = F.faces; sh.face = true;
+    if (!F) return; sh.faceU = { n: F.n, x1: F.x1, y1: F.y1, x2: F.x2, y2: F.y2, cx: F.cx, cy: F.cy, mh: F.mh }; // định dạng dùng chung với bộ dựng tự động: {t, x, y, w, n}, trải đều theo thời lượng đoạn
+    { const fw = Math.max(0.01, F.x2 - F.x1), t0 = sh.start || 0, t1 = Math.max(t0, sh.end || 0); const ts = []; for (let t = t0; t <= t1 + 1e-6; t += 1) ts.push(t); if (ts[ts.length - 1] < t1 - 0.5) ts.push(t1);
+      sh.faces = ts.map((t) => ({ t: +t.toFixed(2), x: +F.cx.toFixed(3), y: +F.cy.toFixed(3), w: +fw.toFixed(3), n: F.n })); }
+    sh.face = true;
     sh.subjectX = +F.cx.toFixed(3); sh.subjectY = +Math.min(0.9, F.cy + F.mh * 0.35).toFixed(3); // chừa phần thân dưới mặt
     if (window.FACEMAP) FACEMAP[sh.id] = sh.faceU;
   }
