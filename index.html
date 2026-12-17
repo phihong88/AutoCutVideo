@@ -141,7 +141,7 @@ textarea.tt { width: 100%; min-height: 60px; resize: vertical; }
   #center { flex: 1; min-height: 0; } #stage { padding: 4px; }
   #transport { padding: 4px 8px; }
   #tlwrap { flex: none; height: 216px; } .tlbar { padding: 3px 8px; } #tlInfo { display: none; } .tlbar .btn .t { font-size: 11.5px; }
-  #mobnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: var(--bg); border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
+  #mobnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
   #mobnav button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text2); padding: 0; }
   #mobnav button span:last-child { font-size: 10.5px; } #mobnav button.on { color: var(--accent); }
   #libTabs { display: none; }
@@ -181,7 +181,7 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 .fxstrip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; flex: 1; min-height: 0; align-items: flex-start; padding-bottom: 2px; } .fxstrip::-webkit-scrollbar { display: none; }
 .fxstrip .fxt { flex: 0 0 68px; width: 68px; min-width: 0; overflow: hidden; scroll-snap-align: start; } .fxstrip .fxt .lb2 { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fxdockhead { display: flex; gap: 6px; align-items: center; flex: none; margin-bottom: 6px; } .fxdockhead .seg { flex: 1; } .fxdockhead .seg span { padding: 5px 4px; font-size: 12px; }
-#mobnav { overflow-x: auto; scrollbar-width: none; } #mobnav::-webkit-scrollbar { display: none; } #mobnav button { min-width: 68px; }
+#mobnav { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; align-items: stretch; } #mobnav button { height: 60px; } #mobnav::-webkit-scrollbar { display: none; } #mobnav button { min-width: 68px; }
 
 /* thanh công cụ chỉnh sửa (Tách, Xóa, Tốc độ...) */
 #edbar { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; justify-content: flex-end; } #edbar::-webkit-scrollbar { display: none; }
@@ -190,6 +190,11 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 #edbar .lbl2 { color: var(--text2); white-space: nowrap; }
 @media (max-width: 820px) { #edbar { justify-content: flex-start; } #edbar button { padding: 2px 7px; } #tc { font-size: 11.5px; white-space: nowrap; } }
 .durbox input { width: 100%; font-size: 18px; text-align: center; }
+
+.mbtns { flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; } .mbtns .btn { flex: 1 1 0; min-width: 0; padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
+#empty .ec { border: 0; padding: 10px; } #empty .ec b { font-weight: 600; color: var(--text2); font-size: 13.5px; }
+
+.row.small { flex-wrap: nowrap; align-items: center; } .row.small input[type=checkbox] { flex: none; }
 </style>
 </head>
 <body>
@@ -207,14 +212,14 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 </header>
 <div id="dirbar">
   <div class="sels">
-    <label class="pick"><span class="pl">Hiệu ứng</span><span class="pv"></span><select id="selRecipe" title="Hiệu ứng (kiểu dựng)"></select></label>
+    <label class="pick"><span class="pl">Phong cách</span><span class="pv"></span><select id="selRecipe" title="Phong cách dựng"></select></label>
     <label class="pick"><span class="pl">Thể loại</span><span class="pv"></span><select id="selGenre" title="Thể loại video"></select></label>
     <label class="pick dur"><span class="pl">Độ dài</span><span class="pv"></span><select id="selDur" title="Độ dài video"><option value="15">15 giây</option><option value="30" selected>30 giây</option><option value="45">45 giây</option><option value="60">60 giây</option><option value="0">Cả bài</option></select></label>
   </div>
-  <textarea id="prompt" rows="1" spellcheck="false" placeholder="Ý tưởng video, ví dụ: hot trend giật theo nhạc, tiêu đề: Mùa Hè Rực Rỡ"></textarea>
+  <textarea id="prompt" rows="1" spellcheck="false" placeholder="Nhập ý tưởng dựng video"></textarea>
   <div class="acts">
     <button class="btn primary" id="bBuild"><span data-ic="wand"></span><span class="t">Tạo video</span></button>
-    <button class="ib boxed" id="bVariant" title="Phương án khác (đổi công thức)" data-ic="shuffle"></button>
+    <button class="ib boxed" id="bVariant" title="Phương án khác" data-ic="shuffle"></button>
   </div>
 </div>
 <div id="hint"></div>
@@ -460,55 +465,55 @@ hvdef("recipes", function (module, exports, require) {
 const R = (id, vi, o) => Object.assign({ id, vi, style: 'energetic', pattern: [1, 1, 2], calm: 2, trans: ['cut'], trProb: 0, trDur: 0.3, packs: [['hit-zoom']], order: 'rand', peak: [], lut: 'vivid', gfx: [], title: 'kinetic', velocity: false, freeze: false, photo: false, kw: [] }, o);
 
 const RECIPES = [
-  R('beatflash', 'Giật nháy theo nhạc (hot trend)', { desc: 'Cắt từng phách, mỗi nhát nhạc nảy zoom + rung + nháy sáng tối, chớp tách màu ở nhát mạnh', pattern: [1], calm: 2, trans: ['flash', 'rgb-split'], trProb: 0.2, trDur: 0.16, packs: [['hit-zoom', 'hit-shake', 'hit-blink'], ['hit-zoomout', 'hit-blink', 'hit-rgb'], ['hit-shake', 'hit-blink', 'hit-flash'], ['hit-zoom', 'hit-blink', 'hit-bw']], peak: ['hit-rgb', 'hit-negate', 'strobe'], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['giat nhay', 'nhay nhay', 'giat giat', 'nhay theo nhac', 'hot trend', 'trend tiktok'] }),
+  R('beatflash', 'Giật nháy', { desc: 'Cắt từng phách, mỗi nhát nhạc nảy zoom + rung + nháy sáng tối, chớp tách màu ở nhát mạnh', pattern: [1], calm: 2, trans: ['flash', 'rgb-split'], trProb: 0.2, trDur: 0.16, packs: [['hit-zoom', 'hit-shake', 'hit-blink'], ['hit-zoomout', 'hit-blink', 'hit-rgb'], ['hit-shake', 'hit-blink', 'hit-flash'], ['hit-zoom', 'hit-blink', 'hit-bw']], peak: ['hit-rgb', 'hit-negate', 'strobe'], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['giat nhay', 'nhay nhay', 'giat giat', 'nhay theo nhac', 'hot trend', 'trend tiktok'] }),
   R('flash', 'Flash trắng', { desc: 'Cắt từng phách, chớp trắng, phóng mạnh', pattern: [1], calm: 2, trans: ['flash', 'flash-zoom'], trProb: 0.35, trDur: 0.22, packs: [['hit-flash', 'hit-zoomout'], ['hit-flash', 'hit-zoom']], lut: 'vivid', title: 'kinetic', kw: ['flash', 'chop trang', 'nhay trang'] }),
   R('velocity', 'Velocity', { desc: 'Tua nhanh rồi chậm đúng nhát nhạc, đứng hình ở cao trào', pattern: [1, 1, 2], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-blur'], trProb: 0.55, trDur: 0.25, packs: [['hit-zoom'], ['hit-shake', 'hit-zoom']], velocity: true, freeze: true, lut: 'teal-orange', title: 'kinetic', kw: ['velocity', 'tua nhanh', 'nhanh cham', 'speed ramp'] }),
-  R('glitch', 'Glitch nhiễu', { desc: 'Nhiễu số, tách màu RGB, rung giật', pattern: [1, 1, 2], trans: ['glitch', 'rgb-split', 'pixelize'], trProb: 0.65, trDur: 0.25, packs: [['hit-rgb', 'hit-shake'], ['glitch', 'hit-rgb'], ['hit-negate', 'hit-zoom']], lut: 'cool', gfx: ['vhs'], title: 'glitch', kw: ['glitch', 'nhieu', 'loi hinh'] }),
+  R('glitch', 'Glitch', { desc: 'Nhiễu số, tách màu RGB, rung giật', pattern: [1, 1, 2], trans: ['glitch', 'rgb-split', 'pixelize'], trProb: 0.65, trDur: 0.25, packs: [['hit-rgb', 'hit-shake'], ['glitch', 'hit-rgb'], ['hit-negate', 'hit-zoom']], lut: 'cool', gfx: ['vhs'], title: 'glitch', kw: ['glitch', 'nhieu', 'loi hinh'] }),
   R('zoom3d', 'Zoom 3D', { desc: 'Ảnh phóng sâu theo nhịp, chuyển cảnh lao vào', pattern: [2], calm: 2, trans: ['zoom-blur', 'zoom-out-in', 'flash-zoom'], trProb: 0.8, trDur: 0.3, packs: [['zoom3d', 'hit-flash'], ['zoom3d']], photo: true, lut: 'vivid', title: 'mask-big', kw: ['3d', 'zoom 3d', 'phong sau'] }),
   R('filmroll', 'Lướt phim', { sfx: true, desc: 'Ảnh trượt ngang như cuộn phim, hạt phim', style: 'chill', pattern: [2], calm: 2, trans: ['slide-left', 'smooth-left'], trProb: 0.9, trDur: 0.35, packs: [['pan-film', 'grain']], photo: true, lut: 'film', gfx: ['grain'], title: 'cinematic', kw: ['luot phim', 'cuon phim', 'film'] }),
-  R('cinema', 'Chill điện ảnh', { sfx: true, desc: 'Cắt chậm, trôi nhẹ, tối viền, chữ sang', style: 'chill', pattern: [4], calm: 2, trans: ['dissolve', 'blur-dissolve', 'fade-slow', 'light-leak'], trProb: 0.7, trDur: 0.7, packs: [['drift'], ['breathe'], ['kb-in'], ['kb-out']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh', 'cinematic'] }),
+  R('cinema', 'Chill', { sfx: true, desc: 'Cắt chậm, trôi nhẹ, tối viền, chữ sang', style: 'chill', pattern: [4], calm: 2, trans: ['dissolve', 'blur-dissolve', 'fade-slow', 'light-leak'], trProb: 0.7, trDur: 0.7, packs: [['drift'], ['breathe'], ['kb-in'], ['kb-out']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh', 'cinematic'] }),
   R('tilt', 'Lắc nhịp', { desc: 'Ảnh nghiêng trái phải theo phách', pattern: [1, 1], trans: ['spin-left', 'spin-right'], trProb: 0.35, trDur: 0.25, packs: [['hit-rotate', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac', 'nghieng', 'lac nhip'] }),
-  R('bwpop', 'Đen trắng xen màu', { desc: 'Đoạn đen trắng xen đoạn màu, chớp theo nhát', pattern: [1, 1, 2], trans: ['flash'], trProb: 0.25, trDur: 0.2, packs: [['bw', 'hit-zoom'], ['hit-flash', 'hit-zoom']], order: 'alt', lut: 'vivid', title: 'slide-up', kw: ['den trang'] }),
-  R('grid', 'Chia ô theo nhịp', { manual: true, desc: 'Ảnh nhân ba ô, nhân đôi, xen ảnh to', pattern: [2], calm: 2, packs: [['grid3', 'hit-flash'], ['hit-zoomout'], ['mirror2', 'hit-flash'], ['hit-zoomout']], order: 'alt', photo: true, lut: 'clean', title: 'word-pop', kw: ['chia o tinh', 'nhan doi', 'luoi'] }),
-  R('framed', 'Ảnh lồng khung', { sfx: true, desc: 'Ảnh trong khung viền trắng trên nền mờ, trượt nhẹ', style: 'chill', pattern: [2], calm: 2, trans: ['slide-up', 'smooth-up', 'overlay-fade'], trProb: 0.85, trDur: 0.4, packs: [['frame-in', 'kb-in'], ['frame-in', 'kb-out']], order: 'alt', photo: true, lut: 'soft', title: 'script', kw: ['long khung', 'khung anh', 'polaroid'] }),
-  R('shakergb', 'Rung tách màu', { desc: 'Rung mạnh kèm tách màu ở mỗi nhát', pattern: [1, 1, 2], trans: ['whip-blur-up', 'rgb-split'], trProb: 0.45, trDur: 0.22, packs: [['hit-shake', 'hit-rgb'], ['jitter', 'hit-rgb']], lut: 'teal-orange', title: 'glitch', kw: ['rung', 'tach mau'] }),
-  R('club', 'Chớp tối club', { desc: 'Nhấp nháy, âm bản, không khí quẩy', pattern: [1], calm: 2, trans: ['dip-black'], trProb: 0.35, trDur: 0.2, packs: [['strobe', 'hit-zoom'], ['hit-negate', 'hit-shake']], lut: 'cool', gfx: ['vignette'], title: 'neon', kw: ['club', 'quay', 'bar', 'nhap nhay'] }),
+  R('bwpop', 'Đen trắng màu', { desc: 'Đoạn đen trắng xen đoạn màu, chớp theo nhát', pattern: [1, 1, 2], trans: ['flash'], trProb: 0.25, trDur: 0.2, packs: [['bw', 'hit-zoom'], ['hit-flash', 'hit-zoom']], order: 'alt', lut: 'vivid', title: 'slide-up', kw: ['den trang'] }),
+  R('grid', 'Chia ô', { manual: true, desc: 'Ảnh nhân ba ô, nhân đôi, xen ảnh to', pattern: [2], calm: 2, packs: [['grid3', 'hit-flash'], ['hit-zoomout'], ['mirror2', 'hit-flash'], ['hit-zoomout']], order: 'alt', photo: true, lut: 'clean', title: 'word-pop', kw: ['chia o tinh', 'nhan doi', 'luoi'] }),
+  R('framed', 'Lồng khung', { sfx: true, desc: 'Ảnh trong khung viền trắng trên nền mờ, trượt nhẹ', style: 'chill', pattern: [2], calm: 2, trans: ['slide-up', 'smooth-up', 'overlay-fade'], trProb: 0.85, trDur: 0.4, packs: [['frame-in', 'kb-in'], ['frame-in', 'kb-out']], order: 'alt', photo: true, lut: 'soft', title: 'script', kw: ['long khung', 'khung anh', 'polaroid'] }),
+  R('shakergb', 'Rung RGB', { desc: 'Rung mạnh kèm tách màu ở mỗi nhát', pattern: [1, 1, 2], trans: ['whip-blur-up', 'rgb-split'], trProb: 0.45, trDur: 0.22, packs: [['hit-shake', 'hit-rgb'], ['jitter', 'hit-rgb']], lut: 'teal-orange', title: 'glitch', kw: ['rung', 'tach mau'] }),
+  R('club', 'Club', { desc: 'Nhấp nháy, âm bản, không khí quẩy', pattern: [1], calm: 2, trans: ['dip-black'], trProb: 0.35, trDur: 0.2, packs: [['strobe', 'hit-zoom'], ['hit-negate', 'hit-shake']], lut: 'cool', gfx: ['vignette'], title: 'neon', kw: ['club', 'quay', 'bar', 'nhap nhay'] }),
   R('sunny', 'Nắng nhẹ', { sfx: true, desc: 'Phát sáng, trôi chậm, rò sáng ấm', style: 'chill', pattern: [4], calm: 2, trans: ['light-leak', 'mix', 'clear-in', 'dissolve'], trProb: 0.8, trDur: 0.6, packs: [['glow', 'drift'], ['glow', 'breathe']], lut: 'warm', title: 'script', kw: ['nang nhe', 'anh nang', 'trong treo'] }),
-  R('vhs', 'Hoài niệm VHS', { sfx: true, desc: 'Băng từ cũ, nhấp nháy, cháy phim', style: 'chill', pattern: [2], calm: 2, trans: ['film-burn', 'fade-gray'], trProb: 0.6, trDur: 0.4, packs: [['flicker', 'kb-in'], ['flicker', 'kb-out']], lut: 'vintage', gfx: ['vhs', 'grain'], title: 'typewriter', kw: ['vhs', 'hoai niem', 'retro', 'xua'] }),
-  R('ink', 'Sơn loang mềm', { sfx: true, desc: 'Chuyển cảnh loang mực, lật trang, chuyển động lắc lư', style: 'chill', pattern: [2, 4], calm: 1, trans: ['ink', 'paint', 'page', 'diamond'], trProb: 0.9, trDur: 0.6, packs: [['kb-in'], ['sway'], ['kb-out']], lut: 'soft', title: 'blur-in', kw: ['son loang', 'loang', 'mem mai'] }),
-  R('burst', 'Cắt dồn bùng nổ', { desc: 'Bốn cú cắt dồn rồi một đoạn giữ đứng hình', pattern: [1, 1, 1, 1, 4], trans: ['flash-zoom'], trProb: 0.25, trDur: 0.2, packs: [['hit-zoomout', 'hit-blur'], ['hit-zoom', 'hit-shake']], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['cat don', 'bung no', 'don dap'] }),
+  R('vhs', 'VHS', { sfx: true, desc: 'Băng từ cũ, nhấp nháy, cháy phim', style: 'chill', pattern: [2], calm: 2, trans: ['film-burn', 'fade-gray'], trProb: 0.6, trDur: 0.4, packs: [['flicker', 'kb-in'], ['flicker', 'kb-out']], lut: 'vintage', gfx: ['vhs', 'grain'], title: 'typewriter', kw: ['vhs', 'hoai niem', 'retro', 'xua'] }),
+  R('ink', 'Sơn loang', { sfx: true, desc: 'Chuyển cảnh loang mực, lật trang, chuyển động lắc lư', style: 'chill', pattern: [2, 4], calm: 1, trans: ['ink', 'paint', 'page', 'diamond'], trProb: 0.9, trDur: 0.6, packs: [['kb-in'], ['sway'], ['kb-out']], lut: 'soft', title: 'blur-in', kw: ['son loang', 'loang', 'mem mai'] }),
+  R('burst', 'Bùng nổ', { desc: 'Bốn cú cắt dồn rồi một đoạn giữ đứng hình', pattern: [1, 1, 1, 1, 4], trans: ['flash-zoom'], trProb: 0.25, trDur: 0.2, packs: [['hit-zoomout', 'hit-blur'], ['hit-zoom', 'hit-shake']], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['cat don', 'bung no', 'don dap'] }),
   R('slices', 'Lát cắt', { desc: 'Chuyển cảnh lát cắt, tách mượt, dồn hợp nhất', pattern: [1, 1, 2], trans: ['slice-zoom', 'split-smooth', 'merge-push', 'blinds'], trProb: 0.85, trDur: 0.3, packs: [['hit-zoom'], ['punch']], lut: 'clean', title: 'stroke-draw', kw: ['lat cat', 'tach muot'] }),
-  R('neon', 'Neon đêm', { desc: 'Phát sáng neon, xoay zoom, màu lạnh', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open', 'light'], trProb: 0.7, trDur: 0.35, packs: [['glow', 'hit-zoom'], ['rgb-beat', 'zoom-bounce']], lut: 'cool', title: 'neon', kw: ['neon', 'den neon'] }),
+  R('neon', 'Neon', { desc: 'Phát sáng neon, xoay zoom, màu lạnh', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open', 'light'], trProb: 0.7, trDur: 0.35, packs: [['glow', 'hit-zoom'], ['rgb-beat', 'zoom-bounce']], lut: 'cool', title: 'neon', kw: ['neon', 'den neon'] }),
   // ---- bộ công thức pha trộn nâng cao ----
-  R('spinbeat', 'Xoay giật theo nhịp', { desc: 'Mỗi lần đổi ảnh xoay bật vào, nảy zoom theo phách, nháy nhẹ', pattern: [1, 1, 2], trans: ['zoom-spin', 'spin-left', 'spin-right'], trProb: 0.45, trDur: 0.25, packs: [['cut-spin', 'hit-zoom', 'hit-glow'], ['cut-spin', 'hit-shake', 'hit-blink'], ['cut-spin', 'heartbeat']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['xoay giat', 'xoay theo nhip', 'xoay'] }),
-  R('swingbeat', 'Lắc lư nhún nhảy', { desc: 'Ảnh lắc lư qua lại theo phách, nảy đôi như nhịp tim, nháy sáng nhẹ', pattern: [2, 1, 1], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-spin'], trProb: 0.4, trDur: 0.25, packs: [['swing', 'heartbeat'], ['swing', 'hit-glow', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac lu', 'nhun nhay', 'dung dua'] }),
-  R('orbitdream', 'Xoay trôi mộng mơ', { sfx: true, desc: 'Ảnh xoay trôi chậm, phát sáng nháy nhẹ theo nhạc, chuyển cảnh mềm', style: 'chill', pattern: [4], calm: 1, trans: ['dissolve', 'light-leak', 'blur-dissolve', 'zoom-blur'], trProb: 0.85, trDur: 0.6, packs: [['orbit', 'hit-glow'], ['pull-back', 'glow'], ['orbit', 'drift']], lut: 'soft', title: 'script', kw: ['mong mo', 'xoay troi', 'lang man'] }),
+  R('spinbeat', 'Xoay giật', { desc: 'Mỗi lần đổi ảnh xoay bật vào, nảy zoom theo phách, nháy nhẹ', pattern: [1, 1, 2], trans: ['zoom-spin', 'spin-left', 'spin-right'], trProb: 0.45, trDur: 0.25, packs: [['cut-spin', 'hit-zoom', 'hit-glow'], ['cut-spin', 'hit-shake', 'hit-blink'], ['cut-spin', 'heartbeat']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['xoay giat', 'xoay theo nhip', 'xoay'] }),
+  R('swingbeat', 'Nhún nhảy', { desc: 'Ảnh lắc lư qua lại theo phách, nảy đôi như nhịp tim, nháy sáng nhẹ', pattern: [2, 1, 1], trans: ['whip-blur-left', 'whip-blur-right', 'zoom-spin'], trProb: 0.4, trDur: 0.25, packs: [['swing', 'heartbeat'], ['swing', 'hit-glow', 'hit-zoom']], order: 'alt', lut: 'warm', title: 'word-pop', kw: ['lac lu', 'nhun nhay', 'dung dua'] }),
+  R('orbitdream', 'Mộng mơ', { sfx: true, desc: 'Ảnh xoay trôi chậm, phát sáng nháy nhẹ theo nhạc, chuyển cảnh mềm', style: 'chill', pattern: [4], calm: 1, trans: ['dissolve', 'light-leak', 'blur-dissolve', 'zoom-blur'], trProb: 0.85, trDur: 0.6, packs: [['orbit', 'hit-glow'], ['pull-back', 'glow'], ['orbit', 'drift']], lut: 'soft', title: 'script', kw: ['mong mo', 'xoay troi', 'lang man'] }),
   R('heart', 'Nhịp tim', { desc: 'Ảnh nảy đôi “thình thịch” mỗi phách, tối viền, chớp sáng ở nhát mạnh', pattern: [2], calm: 2, trans: ['flash', 'dip-black'], trProb: 0.3, trDur: 0.2, packs: [['heartbeat', 'hit-glow'], ['heartbeat', 'hit-flash']], lut: 'warm', gfx: ['vignette'], title: 'slide-up', kw: ['nhip tim', 'thinh thich'] }),
   R('prism', 'Lăng kính', { desc: 'Viền màu lăng kính, tách màu và phóng mạnh theo nhát, chớp trắng', pattern: [1, 1, 2], trans: ['rgb-split', 'flash-zoom'], trProb: 0.45, trDur: 0.2, packs: [['chroma', 'hit-zoomout', 'hit-rgb'], ['chroma', 'hit-zoom', 'hit-glow'], ['chroma', 'hit-shake']], peak: ['hit-flash', 'hit-blink'], lut: 'cool', title: 'glitch', kw: ['lang kinh', 'prism', 'mau sac'] }),
-  R('pullback', 'Kéo lùi điện ảnh', { sfx: true, desc: 'Mỗi ảnh mở ra bằng cú kéo lùi mượt, trôi chậm, hạt phim, chữ sang', style: 'chill', pattern: [2, 4], calm: 1, trans: ['fade-slow', 'blur-dissolve', 'smooth-left'], trProb: 0.75, trDur: 0.55, packs: [['pull-back', 'grain'], ['pull-back', 'drift-diag']], lut: 'cinema', gfx: ['vignette', 'grain'], title: 'cinematic', kw: ['keo lui', 'dien anh cham'] }),
+  R('pullback', 'Kéo lùi', { sfx: true, desc: 'Mỗi ảnh mở ra bằng cú kéo lùi mượt, trôi chậm, hạt phim, chữ sang', style: 'chill', pattern: [2, 4], calm: 1, trans: ['fade-slow', 'blur-dissolve', 'smooth-left'], trProb: 0.75, trDur: 0.55, packs: [['pull-back', 'grain'], ['pull-back', 'drift-diag']], lut: 'cinema', gfx: ['vignette', 'grain'], title: 'cinematic', kw: ['keo lui', 'dien anh cham'] }),
   R('flashspin', 'Flash xoay', { desc: 'Cắt từng phách, xoay bật + chớp trắng ở mỗi lần đổi ảnh, xoay zoom chuyển cảnh', pattern: [1], calm: 2, trans: ['zoom-spin', 'flash'], trProb: 0.35, trDur: 0.2, packs: [['cut-spin', 'hit-flash'], ['cut-spin', 'hit-zoomout', 'hit-blink']], peak: ['hit-rgb'], freeze: true, lut: 'vivid', title: 'kinetic', kw: ['flash xoay', 'xoay flash'] }),
-  R('diagdrift', 'Trôi chéo nháy nhẹ', { sfx: true, desc: 'Ảnh trôi chéo nhẹ nhàng, phát sáng nháy theo nhạc, chuyển cảnh lướt', style: 'chill', pattern: [2], calm: 2, trans: ['smooth-left', 'smooth-up', 'slide-left', 'light-leak'], trProb: 0.8, trDur: 0.45, packs: [['drift-diag', 'hit-glow'], ['drift-diag', 'glow']], order: 'alt', lut: 'warm', title: 'blur-in', kw: ['troi cheo', 'nhay nhe', 'troi nhe'] }),
-  R('bounce', 'Nảy dồn ba nhịp', { desc: 'Ba cú cắt dồn rồi giữ, nảy zoom + rung + phát sáng, viền màu nhẹ', pattern: [1, 1, 1, 2, 2], trans: ['whip-blur-up', 'zoom-blur'], trProb: 0.35, trDur: 0.22, packs: [['hit-zoom', 'hit-shake', 'chroma'], ['hit-zoomout', 'hit-glow'], ['heartbeat', 'hit-blink']], lut: 'vivid', title: 'word-pop', kw: ['nay don', 'ba nhip'] }),
-  R('cinebeat', 'Điện ảnh đập nhịp', { desc: 'Màu điện ảnh, kéo lùi mượt xen nháy tối sáng theo nhát mạnh, chuyển cảnh tối', pattern: [2, 1, 1], trans: ['dip-black', 'blur-dissolve'], trProb: 0.4, trDur: 0.3, packs: [['pull-back', 'hit-blink'], ['orbit', 'hit-glow'], ['cut-spin', 'hit-zoom']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh dap', 'cinematic beat'] }),
-  R('glowpop', 'Phát sáng bật nảy', { desc: 'Ảnh bừng sáng và nảy theo từng nhát nhạc, lắc nhẹ, rò sáng ấm', pattern: [1, 2], trans: ['light-leak', 'flash'], trProb: 0.5, trDur: 0.3, packs: [['glow', 'heartbeat', 'hit-glow'], ['swing', 'hit-glow', 'hit-zoom']], lut: 'warm', title: 'neon', kw: ['phat sang', 'bung sang', 'glow'] }),
+  R('diagdrift', 'Trôi chéo', { sfx: true, desc: 'Ảnh trôi chéo nhẹ nhàng, phát sáng nháy theo nhạc, chuyển cảnh lướt', style: 'chill', pattern: [2], calm: 2, trans: ['smooth-left', 'smooth-up', 'slide-left', 'light-leak'], trProb: 0.8, trDur: 0.45, packs: [['drift-diag', 'hit-glow'], ['drift-diag', 'glow']], order: 'alt', lut: 'warm', title: 'blur-in', kw: ['troi cheo', 'nhay nhe', 'troi nhe'] }),
+  R('bounce', 'Nảy nhịp', { desc: 'Ba cú cắt dồn rồi giữ, nảy zoom + rung + phát sáng, viền màu nhẹ', pattern: [1, 1, 1, 2, 2], trans: ['whip-blur-up', 'zoom-blur'], trProb: 0.35, trDur: 0.22, packs: [['hit-zoom', 'hit-shake', 'chroma'], ['hit-zoomout', 'hit-glow'], ['heartbeat', 'hit-blink']], lut: 'vivid', title: 'word-pop', kw: ['nay don', 'ba nhip'] }),
+  R('cinebeat', 'Điện ảnh', { desc: 'Màu điện ảnh, kéo lùi mượt xen nháy tối sáng theo nhát mạnh, chuyển cảnh tối', pattern: [2, 1, 1], trans: ['dip-black', 'blur-dissolve'], trProb: 0.4, trDur: 0.3, packs: [['pull-back', 'hit-blink'], ['orbit', 'hit-glow'], ['cut-spin', 'hit-zoom']], lut: 'cinema', gfx: ['vignette'], title: 'cinematic', kw: ['dien anh dap', 'cinematic beat'] }),
+  R('glowpop', 'Phát sáng', { desc: 'Ảnh bừng sáng và nảy theo từng nhát nhạc, lắc nhẹ, rò sáng ấm', pattern: [1, 2], trans: ['light-leak', 'flash'], trProb: 0.5, trDur: 0.3, packs: [['glow', 'heartbeat', 'hit-glow'], ['swing', 'hit-glow', 'hit-zoom']], lut: 'warm', title: 'neon', kw: ['phat sang', 'bung sang', 'glow'] }),
   // ---- hiệu ứng cao cấp ----
-  R('stripscroll', 'Dải ảnh chạy theo nhịp', { manual: true, desc: 'Ảnh chia ô chạy nối nhau lên / xuống theo từng nhát nhạc, xen ảnh to phóng mạnh', pattern: [2], calm: 2, trans: ['whip-blur-up', 'slide-up'], trProb: 0.4, trDur: 0.25, packs: [['grid3', 'hit-glow'], ['hit-zoomout', 'hit-flash'], ['mirror2', 'hit-glow'], ['hit-zoom', 'radial-blur']], order: 'alt', photo: true, lut: 'vivid', title: 'word-pop', kw: ['chia o', 'dai anh', 'o chay', 'nhieu o'] }),
+  R('stripscroll', 'Dải ảnh', { manual: true, desc: 'Ảnh chia ô chạy nối nhau lên / xuống theo từng nhát nhạc, xen ảnh to phóng mạnh', pattern: [2], calm: 2, trans: ['whip-blur-up', 'slide-up'], trProb: 0.4, trDur: 0.25, packs: [['grid3', 'hit-glow'], ['hit-zoomout', 'hit-flash'], ['mirror2', 'hit-glow'], ['hit-zoom', 'radial-blur']], order: 'alt', photo: true, lut: 'vivid', title: 'word-pop', kw: ['chia o', 'dai anh', 'o chay', 'nhieu o'] }),
   R('radialburst', 'Lao tốc độ', { desc: 'Mỗi nhát nhạc ảnh lao vào với vệt mờ tốc độ, xoay bật, chớp sáng', pattern: [1, 1, 2], trans: ['zoom-blur', 'flash-zoom', 'zoom-spin'], trProb: 0.55, trDur: 0.22, packs: [['radial-blur', 'hit-zoomout'], ['radial-blur', 'cut-spin', 'hit-glow'], ['radial-blur', 'hit-zoom', 'hit-blink']], peak: ['hit-rgb', 'hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['lao toc do', 'toc do', 'speed', 'lao vao'] }),
-  R('shutterbeat', 'Màn trập nhịp', { desc: 'Màn trập đóng mở theo nhát nhạc như máy ảnh, nảy zoom, tách màu nhẹ', pattern: [1, 2], trans: ['blinds', 'dip-black'], trProb: 0.45, trDur: 0.25, packs: [['shutter', 'hit-zoom'], ['shutter', 'chroma', 'hit-zoomout']], lut: 'cinema', gfx: ['vignette'], title: 'slide-up', kw: ['man trap', 'may anh', 'chup anh'] }),
+  R('shutterbeat', 'Màn trập', { desc: 'Màn trập đóng mở theo nhát nhạc như máy ảnh, nảy zoom, tách màu nhẹ', pattern: [1, 2], trans: ['blinds', 'dip-black'], trProb: 0.45, trDur: 0.25, packs: [['shutter', 'hit-zoom'], ['shutter', 'chroma', 'hit-zoomout']], lut: 'cinema', gfx: ['vignette'], title: 'slide-up', kw: ['man trap', 'may anh', 'chup anh'] }),
   R('kaleido', 'Kính vạn hoa', { desc: 'Ảnh nhân 4 góc soi gương như kính vạn hoa, xoay nhẹ và nháy sáng theo nhịp, xen ảnh to', pattern: [2], calm: 2, trans: ['zoom-spin', 'circle-open'], trProb: 0.55, trDur: 0.3, packs: [['kaleido', 'orbit', 'hit-glow'], ['hit-zoomout', 'hit-flash'], ['kaleido', 'heartbeat']], order: 'alt', photo: true, lut: 'warm', title: 'neon', kw: ['kinh van hoa', 'kaleido', 'soi guong'] }),
   // ---- filter chuyển màu, kính mờ, giật lắc lư ----
-  R('filterpop', 'Filter đổi màu theo nhạc', { desc: 'Mỗi nhát nhạc đổi một bộ màu (filter) kèm nảy zoom, đoạn cao trào màu loang quét ngang', pattern: [1, 2], trans: ['flash', 'cut'], trProb: 0.25, trDur: 0.18, packs: [['cs-cycle', 'hit-zoom'], ['cs-sweep', 'hit-zoomout'], ['cs-cycle', 'hit-shake']], peak: ['hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['doi mau', 'filter', 'chuyen mau', 'doi filter'] }),
-  R('rampcolor', 'Chậm → nhanh → bừng màu', { desc: 'Ảnh đen trắng phóng chậm rồi tăng tốc, đến nhát nhạc mạnh thì bừng màu', pattern: [2, 2, 1], calm: 2, trans: ['flash-zoom', 'zoom-blur'], trProb: 0.45, trDur: 0.22, packs: [['ramp', 'cs-bw2color'], ['ramp', 'cs-sweep'], ['hit-zoom', 'cs-hue']], lut: 'cinema', title: 'slide-up', kw: ['bung mau', 'cham den nhanh', 'tang toc'] }),
-  R('neonhue', 'Sắc neon nhảy màu', { desc: 'Sắc màu nhảy neon theo từng nhát, phát sáng và nảy nhẹ', pattern: [1, 1, 2], trans: ['flash', 'zoom-spin'], trProb: 0.35, trDur: 0.2, packs: [['cs-hue', 'hit-glow', 'hit-zoom'], ['cs-hue', 'chroma', 'hit-zoomout']], lut: 'vivid', title: 'neon', kw: ['neon', 'nhay mau'] }),
-  R('liquid', 'Kính mờ lướt', { desc: 'Lớp kính mờ kiểu liquify quét ngang qua ảnh theo nhịp, trôi nhẹ, phát sáng', style: 'chill', sfx: true, pattern: [2, 4], calm: 1, trans: ['blur-dissolve', 'smooth-left', 'paint'], trProb: 0.7, trDur: 0.5, packs: [['liquify', 'kb-in'], ['liquify', 'drift-diag', 'glow'], ['liquify', 'kb-out']], lut: 'soft', title: 'slide-up', kw: ['kinh mo', 'liquify', 'thuy tinh'] }),
+  R('filterpop', 'Đổi màu 1', { desc: 'Mỗi nhát nhạc đổi một bộ màu (filter) kèm nảy zoom, đoạn cao trào màu loang quét ngang', pattern: [1, 2], trans: ['flash', 'cut'], trProb: 0.25, trDur: 0.18, packs: [['cs-cycle', 'hit-zoom'], ['cs-sweep', 'hit-zoomout'], ['cs-cycle', 'hit-shake']], peak: ['hit-flash'], lut: 'vivid', title: 'kinetic', kw: ['doi mau', 'filter', 'chuyen mau', 'doi filter'] }),
+  R('rampcolor', 'Đổi màu 2', { desc: 'Ảnh đen trắng phóng chậm rồi tăng tốc, đến nhát nhạc mạnh thì bừng màu', pattern: [2, 2, 1], calm: 2, trans: ['flash-zoom', 'zoom-blur'], trProb: 0.45, trDur: 0.22, packs: [['ramp', 'cs-bw2color'], ['ramp', 'cs-sweep'], ['hit-zoom', 'cs-hue']], lut: 'cinema', title: 'slide-up', kw: ['bung mau', 'cham den nhanh', 'tang toc'] }),
+  R('neonhue', 'Đổi màu 3', { desc: 'Sắc màu nhảy neon theo từng nhát, phát sáng và nảy nhẹ', pattern: [1, 1, 2], trans: ['flash', 'zoom-spin'], trProb: 0.35, trDur: 0.2, packs: [['cs-hue', 'hit-glow', 'hit-zoom'], ['cs-hue', 'chroma', 'hit-zoomout']], lut: 'vivid', title: 'neon', kw: ['neon', 'nhay mau'] }),
+  R('liquid', 'Kính mờ', { desc: 'Lớp kính mờ kiểu liquify quét ngang qua ảnh theo nhịp, trôi nhẹ, phát sáng', style: 'chill', sfx: true, pattern: [2, 4], calm: 1, trans: ['blur-dissolve', 'smooth-left', 'paint'], trProb: 0.7, trDur: 0.5, packs: [['liquify', 'kb-in'], ['liquify', 'drift-diag', 'glow'], ['liquify', 'kb-out']], lut: 'soft', title: 'slide-up', kw: ['kinh mo', 'liquify', 'thuy tinh'] }),
   R('swayjerk', 'Giật lắc lư', { desc: 'Mỗi nhát nhạc ảnh giật nghiêng trái phải, nháy sáng tối, nảy zoom', pattern: [1, 1, 2], trans: ['flash', 'cut'], trProb: 0.2, trDur: 0.16, packs: [['hit-sway', 'hit-blink', 'hit-zoom'], ['hit-sway', 'hit-blink', 'hit-rgb'], ['hit-sway', 'hit-glow']], peak: ['hit-flash', 'hit-rgb'], lut: 'vivid', title: 'kinetic', kw: ['giat lac', 'lac lu giat', 'giat nghieng'] }),
   // ---- mẫu trend từ video tham khảo ----
   R('cardhop', 'Thẻ ảnh bay', { desc: 'Ảnh thu thành thẻ viền đỏ-xanh nhảy khắp khung theo từng nhát trên nền mờ sáng, xen ảnh to', pattern: [1, 1, 2], trans: ['flash', 'zoom-blur', 'cut'], trProb: 0.3, trDur: 0.2, packs: [['card-hop'], ['card-hop', 'hit-glow'], ['hit-zoom', 'radial-blur']], peak: ['hit-flash'], photo: true, lut: 'skin-korea', title: 'kinetic', kw: ['the anh', 'anh bay', 'card'] }),
   R('tilewall', 'Lưới nhân bản', { desc: 'Ảnh phóng to rồi nhân bản thành lưới gạch thu nhỏ dần, xen glitch tách màu', pattern: [4, 2], trans: ['zoom-blur', 'flash-zoom', 'slice-zoom'], trProb: 0.5, trDur: 0.25, packs: [['tile-wall'], ['hit-zoom', 'rgb-heavy'], ['tile-wall', 'hit-glow']], photo: true, lut: 'skin-ash', title: 'kinetic', kw: ['nhan ban', 'luoi anh', 'tile'] }),
-  R('rgbnight', 'Glitch RGB đêm', { desc: 'Cảnh dài chậm, đến nhát mạnh thì tách màu RGB dữ dội, chuyển cảnh xoắn, tông đêm neon', pattern: [4, 2], calm: 2, trans: ['zoom-spin', 'zoom-blur', 'flash'], trProb: 0.55, trDur: 0.3, packs: [['rgb-heavy', 'kb-in'], ['swirl-in', 'drift', 'glow'], ['rgb-heavy', 'hit-zoom']], lut: 'night-neon', gfx: ['vignette'], title: 'neon', kw: ['glitch', 'rgb', 'dem neon'] }),
-  R('duoflash', 'Chớp màu duotone', { desc: 'Mỗi nhát nhạc chớp sáng, phủ màu duotone xanh/hồng/tím, khối sáng loé, viền tách màu', pattern: [1, 1, 2], trans: ['flash', 'light', 'cut'], trProb: 0.35, trDur: 0.2, packs: [['duo-flash', 'chroma'], ['light-blocks', 'hit-zoom', 'chroma'], ['hit-negate', 'duo-flash'], ['hit-flash', 'chroma', 'hit-zoomout']], lut: 'cinema', title: 'word-pop', kw: ['duotone', 'chop mau', 'flash trang'] }),
-  R('moodycine', 'Tâm trạng điện ảnh', { desc: 'Cảnh dài, chuyển động chậm, tông tối trầm, mờ chuyển động khi đổi cảnh, hạt phim', style: 'chill', pattern: [4, 8], calm: 1, trans: ['blur-dissolve', 'dip-black', 'zoom-blur'], trProb: 0.8, trDur: 0.6, packs: [['kb-in', 'breathe'], ['drift'], ['pull-back']], lut: 'moody', gfx: ['vignette', 'grain'], title: 'slide-up', kw: ['tam trang', 'sad', 'moody'] }),
-  R('stackblend', 'Ghép đôi ảnh mờ', { desc: 'Hai ảnh ghép trên – dưới, nối mềm như mây ở giữa, trôi chậm như mẫu Slow Chill', style: 'chill', pattern: [4], calm: 1, trans: ['blur-dissolve', 'dissolve'], trProb: 0.9, trDur: 0.7, packs: [['stack2', 'kb-in'], ['stack2', 'drift']], photo: true, lut: 'land-steppe', title: 'script', kw: ['ghep doi', 'slow chill', 'ghep anh'] }),
+  R('rgbnight', 'Glitch đêm', { desc: 'Cảnh dài chậm, đến nhát mạnh thì tách màu RGB dữ dội, chuyển cảnh xoắn, tông đêm neon', pattern: [4, 2], calm: 2, trans: ['zoom-spin', 'zoom-blur', 'flash'], trProb: 0.55, trDur: 0.3, packs: [['rgb-heavy', 'kb-in'], ['swirl-in', 'drift', 'glow'], ['rgb-heavy', 'hit-zoom']], lut: 'night-neon', gfx: ['vignette'], title: 'neon', kw: ['glitch', 'rgb', 'dem neon'] }),
+  R('duoflash', 'Duotone', { desc: 'Mỗi nhát nhạc chớp sáng, phủ màu duotone xanh/hồng/tím, khối sáng loé, viền tách màu', pattern: [1, 1, 2], trans: ['flash', 'light', 'cut'], trProb: 0.35, trDur: 0.2, packs: [['duo-flash', 'chroma'], ['light-blocks', 'hit-zoom', 'chroma'], ['hit-negate', 'duo-flash'], ['hit-flash', 'chroma', 'hit-zoomout']], lut: 'cinema', title: 'word-pop', kw: ['duotone', 'chop mau', 'flash trang'] }),
+  R('moodycine', 'Tâm trạng', { desc: 'Cảnh dài, chuyển động chậm, tông tối trầm, mờ chuyển động khi đổi cảnh, hạt phim', style: 'chill', pattern: [4, 8], calm: 1, trans: ['blur-dissolve', 'dip-black', 'zoom-blur'], trProb: 0.8, trDur: 0.6, packs: [['kb-in', 'breathe'], ['drift'], ['pull-back']], lut: 'moody', gfx: ['vignette', 'grain'], title: 'slide-up', kw: ['tam trang', 'sad', 'moody'] }),
+  R('stackblend', 'Ghép đôi', { desc: 'Hai ảnh ghép trên – dưới, nối mềm như mây ở giữa, trôi chậm như mẫu Slow Chill', style: 'chill', pattern: [4], calm: 1, trans: ['blur-dissolve', 'dissolve'], trProb: 0.9, trDur: 0.7, packs: [['stack2', 'kb-in'], ['stack2', 'drift']], photo: true, lut: 'land-steppe', title: 'script', kw: ['ghep doi', 'slow chill', 'ghep anh'] }),
 ];
 const BY = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
@@ -617,20 +622,20 @@ const LBY = Object.fromEntries(LABELS.map((l) => [l.id, l]));
 // ---------- Kịch bản theo thể loại ----------
 // time: mức tôn trọng thứ tự thời gian quay (0..1); style: phong cách mặc định; theme: chủ đề màu/hiệu ứng.
 const GENRES = {
-  auto: { vi: 'Tự nhận diện' },
+  auto: { vi: 'Auto' },
   wedding: { vi: 'Đám cưới', theme: 'wedding', style: 'chill', time: 0.9, chapters: [
     { id: 'prep', vi: 'Chuẩn bị', labels: ['makeup', 'aodai', 'bride', 'groom', 'flowers', 'rings', 'hands', 'hotel', 'home'], mood: 'calm' },
     { id: 'procession', vi: 'Đón dâu, lễ gia tiên', labels: ['procession', 'weddinggate', 'weddingcar', 'altar', 'aodai', 'crowd'], mood: 'mid' },
     { id: 'ceremony', vi: 'Nghi lễ', labels: ['rings', 'couple', 'altar', 'hug', 'bride', 'groom'], mood: 'mid' },
     { id: 'party', vi: 'Tiệc cưới', labels: ['hall', 'stage', 'cake', 'toast', 'dancing', 'crowd', 'clapping', 'speech', 'karaoke', 'eating', 'fireworks'], mood: 'peak' },
     { id: 'end', vi: 'Kết', labels: ['couple', 'groupphoto', 'sunset', 'fireworks', 'hug', 'family'], mood: 'end' } ] },
-  yearbook: { vi: 'Kỷ yếu, tốt nghiệp', theme: 'school', style: 'mixed', time: 0.3, chapters: [
+  yearbook: { vi: 'Kỷ yếu', theme: 'school', style: 'mixed', time: 0.3, chapters: [
     { id: 'school', vi: 'Trường lớp', labels: ['classroom', 'schoolyard', 'students'], mood: 'calm' },
     { id: 'friends', vi: 'Nhóm bạn', labels: ['friends', 'groupphoto', 'portrait', 'selfie', 'students'], mood: 'mid' },
     { id: 'fun', vi: 'Vui chơi, quậy', labels: ['jumping', 'dancing', 'sport', 'graduation', 'clapping', 'kids', 'pool', 'beach'], mood: 'peak' },
     { id: 'emotion', vi: 'Lắng đọng, chia tay', labels: ['sunset', 'hug', 'walking', 'garden', 'sky', 'flowers', 'portrait'], mood: 'calm' },
     { id: 'end', vi: 'Kết', labels: ['groupphoto', 'graduation', 'fireworks', 'friends'], mood: 'end' } ] },
-  family: { vi: 'Gia đình, em bé', theme: 'vlog', style: 'chill', time: 0.6, chapters: [
+  family: { vi: 'Gia đình', theme: 'vlog', style: 'chill', time: 0.6, chapters: [
     { id: 'baby', vi: 'Bé yêu', labels: ['newborn', 'babysmile', 'babycry', 'toddler', 'parentbaby', 'hands', 'portrait'], mood: 'calm' },
     { id: 'home', vi: 'Gia đình', labels: ['family', 'parentbaby', 'eating', 'home', 'cooking'], mood: 'mid' },
     { id: 'play', vi: 'Vui chơi, đi chơi', labels: ['kids', 'toddler', 'pet', 'garden', 'beach', 'pool', 'jumping', 'mountain', 'vehicle'], mood: 'peak' },
@@ -641,13 +646,13 @@ const GENRES = {
     { id: 'food', vi: 'Ăn uống', labels: ['food', 'cooking', 'eating', 'drink', 'restaurant'], mood: 'mid' },
     { id: 'fun', vi: 'Vui chơi', labels: ['friends', 'jumping', 'pool', 'selfie', 'dancing', 'beach'], mood: 'peak' },
     { id: 'end', vi: 'Hoàng hôn, kết', labels: ['sunset', 'citynight', 'sky', 'walking', 'groupphoto'], mood: 'end' } ] },
-  birthday: { vi: 'Sinh nhật, tiệc', theme: 'event', style: 'mixed', time: 0.7, chapters: [
+  birthday: { vi: 'Sinh nhật', theme: 'event', style: 'mixed', time: 0.7, chapters: [
     { id: 'prep', vi: 'Chuẩn bị', labels: ['balloons', 'gifts', 'home', 'hall', 'flowers'], mood: 'calm' },
     { id: 'guests', vi: 'Khách đến', labels: ['crowd', 'friends', 'family', 'kids', 'portrait'], mood: 'mid' },
     { id: 'cake', vi: 'Thổi nến, cắt bánh', labels: ['cake', 'clapping', 'karaoke'], mood: 'peak' },
     { id: 'fun', vi: 'Vui chơi', labels: ['dancing', 'toast', 'eating', 'gifts', 'jumping'], mood: 'peak' },
     { id: 'end', vi: 'Kết', labels: ['groupphoto', 'family', 'cake', 'friends'], mood: 'end' } ] },
-  event: { vi: 'Sự kiện, hoạt động trường', theme: 'event', style: 'mixed', time: 0.8, chapters: [
+  event: { vi: 'Sự kiện', theme: 'event', style: 'mixed', time: 0.8, chapters: [
     { id: 'open', vi: 'Không khí', labels: ['hall', 'schoolyard', 'crowd', 'balloons', 'students'], mood: 'calm' },
     { id: 'speech', vi: 'Khai mạc, phát biểu', labels: ['speech', 'stage', 'clapping'], mood: 'mid' },
     { id: 'show', vi: 'Hoạt động, văn nghệ', labels: ['stage', 'dancing', 'karaoke', 'sport', 'kids', 'jumping', 'clapping'], mood: 'peak' },
@@ -657,13 +662,13 @@ const GENRES = {
     { id: 'cook', vi: 'Chế biến', labels: ['cooking', 'hands'], mood: 'mid' },
     { id: 'dish', vi: 'Món ăn', labels: ['food', 'drink'], mood: 'peak' },
     { id: 'end', vi: 'Thưởng thức', labels: ['eating', 'drink', 'food', 'selfie'], mood: 'end' } ] },
-  trend: { vi: 'Hot trend giật theo nhạc', theme: 'sport', style: 'energetic', time: 0, trend: true },
-  vlog: { vi: 'Vlog đời thường', theme: 'vlog', style: 'mixed', time: 0.8 },
+  trend: { vi: 'Hot trend', theme: 'sport', style: 'energetic', time: 0, trend: true },
+  vlog: { vi: 'Vlog', theme: 'vlog', style: 'mixed', time: 0.8 },
   cinematic: { vi: 'Điện ảnh', theme: 'cinematic', style: 'chill', time: 0.5 },
   landscape: { vi: 'Phong cảnh', theme: 'travel', style: 'chill', time: 0.3, lut: 'land-green', prefer: ['stackblend', 'liquid', 'cinema', 'sunny', 'diagdrift', 'pullback', 'filmroll'] },
   portrait: { vi: 'Chân dung', theme: 'cinematic', style: 'mixed', time: 0, lut: 'skin-korea', prefer: ['cardhop', 'swayjerk', 'heart', 'glowpop', 'pullback', 'orbitdream', 'tilewall'] },
-  moody: { vi: 'Tâm trạng, chill tối', theme: 'cinematic', style: 'chill', time: 0.4, lut: 'moody', prefer: ['moodycine', 'liquid', 'cinema'] },
-  night: { vi: 'Đêm thành phố, neon', theme: 'cinematic', style: 'mixed', time: 0.4, lut: 'night-neon', prefer: ['rgbnight', 'neonhue', 'cinebeat'] },
+  moody: { vi: 'Tâm trạng', theme: 'cinematic', style: 'chill', time: 0.4, lut: 'moody', prefer: ['moodycine', 'liquid', 'cinema'] },
+  night: { vi: 'Đêm neon', theme: 'cinematic', style: 'mixed', time: 0.4, lut: 'night-neon', prefer: ['rgbnight', 'neonhue', 'cinebeat'] },
 };
 
 // ---------- Hiểu ô "Ý tưởng video" ----------
@@ -2989,15 +2994,19 @@ void main(){
     // o: { slot, clip, src(dims), t (giây trong đoạn, tính cả nửa chuyển cảnh), L, hIn, dIn, dOut, eIn, eOut, W, H, beat, globalLut, index }
     const { clip: c, W, H } = o; const s = o.slot; const fx = new Set(s.effects || []); const t = o.t, L = o.L;
     const hits = (s.hits || []).map((h) => ({ t: h.t + o.hIn, s: h.s })).filter((h) => h.t < L - 0.03).slice(0, 12);
-    const decay = (A, k) => hits.reduce((a, h) => a + (t >= h.t ? A * (0.55 + 0.45 * h.s) * ex(-(t - h.t) * k) : 0), 0);
+    const decay = (A, k) => hits.reduce((a, h) => a + (t >= h.t ? A * (0.55 + 0.45 * h.s) * pulse(t - h.t, k) : 0), 0);
     const inWin = (d) => hits.some((h) => t >= h.t && t <= h.t + d);
     const Pp = (o.beat || 0.5) / (c.speed || 1); const bt = ((t - o.hIn + Pp * 64) % Pp + Pp) % Pp;
+    // TK: nhạc nhanh → hiệu ứng ngắn gọn dứt khoát; nhạc chậm → kéo dài, êm hơn
+    const TK = Math.max(0.6, Math.min(1.5, 0.5 / Math.max(0.2, Pp)));
+    const ATK = 0.045 / Math.sqrt(TK); // thời gian “lên” ~40ms, mượt như CapCut
+    const pulse = (dt, k) => { if (dt < 0) return 0; const a = dt < ATK ? (dt / ATK) * (dt / ATK) * (3 - 2 * dt / ATK) : 1; return a * ex(-dt * k * TK); };
     const rin = o.eIn && o.dIn ? Math.pow(Math.max(0, 1 - t / o.dIn), 2) : 0;
     const rout = o.eOut && o.dOut ? Math.pow(Math.max(0, (t - (L - o.dOut)) / o.dOut), 2) : 0;
     let Z = 1;
     if (fx.has('punch')) Z *= 1 + 0.12 * ex(-t * 7); else if (fx.has('kb-in')) Z *= 1 + 0.1 * t / L; else if (fx.has('kb-out')) Z *= 1.1 - 0.1 * Math.min(t, L) / L;
-    if (fx.has('pulse')) Z *= 1 + 0.055 * ex(-bt * 9);
-    if (fx.has('zoom-bounce')) Z *= 1 + 0.13 * ex(-bt * 11) * Math.abs(Math.cos(bt * 18));
+    if (fx.has('pulse')) Z *= 1 + 0.055 * pulse(bt, 9);
+    if (fx.has('zoom-bounce')) Z *= 1 + 0.13 * pulse(bt, 11) * Math.abs(Math.cos(bt * 18 * TK));
     if (fx.has('drift')) Z *= 1.05 + 0.05 * t / L;
     if (fx.has('zoom3d')) Z *= 1 + 0.4 * (1 - Math.pow(1 - Math.min(1, t / L), 2));
     if (fx.has('pan-film')) Z *= 1.24;
@@ -3018,10 +3027,10 @@ void main(){
     if (o.eIn && o.eIn.zoom) Z *= 1 + o.eIn.zoom * rin;
     if (o.eOut && o.eOut.zoom) Z *= 1 + o.eOut.zoom * rout;
     let ang = 0;
-    if (fx.has('hit-rotate')) hits.forEach((h, q) => { if (t >= h.t) ang += (q % 2 ? -1 : 1) * 0.07 * (0.6 + 0.4 * h.s) * ex(-(t - h.t) * 8); });
+    if (fx.has('hit-rotate')) hits.forEach((h, q) => { if (t >= h.t) ang += (q % 2 ? -1 : 1) * 0.07 * (0.6 + 0.4 * h.s) * pulse(t - h.t, 8); });
     if (fx.has('sway')) ang += 0.018 * Math.sin(2 * Math.PI * t / (Pp * 4));
     if (fx.has('cut-spin')) ang += dir * 0.32 * ex(-te * 7);
-    if (fx.has('hit-sway')) { hits.forEach((h, q) => { if (t >= h.t) { const e = t - h.t; ang += (q % 2 ? -1 : 1) * 0.085 * (0.5 + 0.5 * h.s) * ex(-e * 5) * Math.cos(e * 14); } }); ang += 0.02 * Math.sin(2 * Math.PI * (t - o.hIn) / (2 * Pp)); }
+    if (fx.has('hit-sway')) { const ph = (t - o.hIn + (s.t0 || 0)) / (4 * Pp); ang += 0.06 * Math.sin(2 * Math.PI * ph) + 0.012 * decay(1, 9) * (Math.sin(2 * Math.PI * ph) >= 0 ? 1 : -1); }
     if (fx.has('swing')) ang += 0.045 * Math.sin(2 * Math.PI * (t - o.hIn) / (2 * Pp));
     if (fx.has('orbit')) ang += dir * 0.07 * (u - 0.5);
     if (o.eIn && o.eIn.rot) ang += o.eIn.rot * rin;
@@ -3037,8 +3046,8 @@ void main(){
     if (fx.has('drift-diag')) { fx_ += dir * (u - 0.5) * 1.6; fy_ += (u - 0.5) * 1.2; }
     if (fx.has('pan-film')) fx_ = o.index % 2 ? (2 * Math.min(1, t / L) - 1) : (1 - 2 * Math.min(1, t / L));
     if (fx.has('shake')) { fx_ += 0.85 * Math.sin(t * 47) * ex(-t * 3.5); fy_ += 0.85 * Math.cos(t * 53) * ex(-t * 3.5); }
-    if (fx.has('hit-shake')) { const d = decay(0.9, 10); fx_ += Math.sin(t * 61) * d; fy_ += Math.cos(t * 57) * d; }
-    if (fx.has('hit-sway')) { hits.forEach((h, q) => { if (t >= h.t) fx_ += (q % 2 ? -1 : 1) * 0.45 * ex(-(t - h.t) * 7); }); }
+    if (fx.has('hit-shake')) { const d = decay(0.8, 10); fx_ += Math.sin(t * 42) * d; fy_ += Math.cos(t * 37) * d; }
+    if (fx.has('hit-sway')) { const d = decay(0.28, 13); fx_ += Math.sin(t * 38) * d; fy_ += Math.cos(t * 33) * d * 0.7; }
     if (fx.has('jitter')) { fx_ += 0.8 * Math.sin(Math.floor(t * 13) * 12.9898); fy_ += 0.8 * Math.sin(Math.floor(t * 13) * 78.233); }
     let shX = 0, shY = 0;
     if (o.eIn && o.eIn.shift) shX += o.eIn.shift * rin; if (o.eOut && o.eOut.shift) shX += o.eOut.shift * rout;
@@ -3073,9 +3082,9 @@ void main(){
     // màu, sáng, mờ
     let g0s = 0;
     let bright = 0, rgb = 0, bw = fx.has('bw') ? 1 : 0, neg = 0, blur = 0, bdx = 0, bdy = 0, noise = 0;
-    if (fx.has('hit-flash')) { const hs = hits.filter((h) => h.s > 0.7); const use = hs.length ? hs : hits.slice(0, 1); bright += Math.min(0.45, use.reduce((a, h) => a + (t >= h.t ? 0.38 * ex(-(t - h.t) * 13) : 0), 0)); }
+    if (fx.has('hit-flash')) { const hs = hits.filter((h) => h.s > 0.7); const use = hs.length ? hs : hits.slice(0, 1); bright += Math.min(0.45, use.reduce((a, h) => a + (t >= h.t ? 0.38 * pulse(t - h.t, 13) : 0), 0)); }
     if (fx.has('beat-flash')) bright += 0.22 * ex(-bt * 11);
-    if (fx.has('hit-blink')) hits.forEach((h, q) => { if (t >= h.t) bright += (q % 2 ? -0.28 : 0.34) * ex(-(t - h.t) * 16); });
+    if (fx.has('hit-blink')) hits.forEach((h, q) => { if (t >= h.t) bright += (q % 2 ? -0.2 : 0.28) * pulse(t - h.t, 14); });
     if (fx.has('strobe')) bright += ((t - o.hIn + Pp * 64) % (Pp / 2)) < 0.05 ? 0.32 : 0;
     if (fx.has('flicker')) { bright += 0.05 * Math.sin(t * 53) * Math.sin(t * 31); noise += 0.04; }
     if (fx.has('hit-rgb') && inWin(0.09)) rgb += W / 38;
@@ -3091,7 +3100,7 @@ void main(){
     if (o.eIn && o.eIn.blurY) bdy += o.eIn.blurY * rin; if (o.eOut && o.eOut.blurY) bdy += o.eOut.blurY * rout;
     if (fx.has('grain')) noise += 0.05;
     let glow = fx.has('glow') ? 0.45 : 0;
-    if (fx.has('hit-glow')) { const gsum = hits.reduce((a, h) => a + (t >= h.t ? (0.6 + 0.4 * h.s) * ex(-(t - h.t) * 6) : 0), 0); bright += 0.13 * Math.min(1.5, gsum); glow = Math.max(glow, Math.min(0.75, 0.55 * gsum)); }
+    if (fx.has('hit-glow')) { const gsum = hits.reduce((a, h) => a + (t >= h.t ? (0.6 + 0.4 * h.s) * pulse(t - h.t, 6) : 0), 0); bright += 0.13 * Math.min(1.5, gsum); glow = Math.max(glow, Math.min(0.75, 0.55 * gsum)); }
     if (fx.has('chroma')) rgb += W / 200;
     const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : fx.has('kaleido') ? 4 : 0;
     // dải ô chạy nối nhau: mỗi nhát nhạc trượt một ô, có gia tốc mượt
@@ -3105,7 +3114,7 @@ void main(){
     // màn trập đóng mở ở mỗi nhát; mờ lao vào tâm ở mỗi nhát
     let shutter = 0, radial = 0;
     if (fx.has('shutter')) hits.forEach((h) => { if (t >= h.t && t < h.t + 0.18) shutter = Math.max(shutter, Math.sin(Math.PI * (t - h.t) / 0.18)); });
-    if (fx.has('radial-blur')) radial = Math.min(0.35, hits.reduce((a, h) => a + (t >= h.t ? 0.32 * ex(-(t - h.t) * 9) : 0), 0));
+    if (fx.has('radial-blur')) radial = Math.min(0.35, hits.reduce((a, h) => a + (t >= h.t ? 0.32 * pulse(t - h.t, 9) : 0), 0));
     if (fx.has('ramp')) radial = Math.max(radial, 0.2 * Math.pow(u, 5));
     if (o.eIn && o.eIn.zoom && fx.has('radial-blur')) radial = Math.max(radial, 0.3 * rin);
     const lutName = c.lut || o.globalLut;
@@ -3117,7 +3126,7 @@ void main(){
     if (fx.has('cs-cycle') || fx.has('cs-warmcool')) {
       const seq = fx.has('cs-warmcool') ? ['warm', 'cool'] : ['vivid', 'bw', 'teal-orange', 'film', 'cool', 'warm', 'vintage'];
       const k0 = (kH + o.index) % seq.length; li = L_(seq[k0]);
-      if (lastH) bright += 0.28 * ex(-(t - lastH.t) * 12);
+      if (lastH) bright += 0.28 * pulse(t - lastH.t, 12);
     }
     if (fx.has('cs-sweep')) {
       const seq = ['bw', 'vivid', 'cinema', 'warm', 'teal-orange', 'cool'];
@@ -3128,16 +3137,16 @@ void main(){
     }
     if (fx.has('cs-bw2color')) {
       const strong = hits.find((h) => h.t > o.hIn + 0.25) || { t: Math.max(0.3, L * 0.5) };
-      if (t < strong.t) { bw = Math.max(bw, 1); } else { bright += 0.42 * ex(-(t - strong.t) * 9); g0s = 0.35 * ex(-(t - strong.t) * 2.5); }
+      if (t < strong.t) { bw = Math.max(bw, 1); } else { bright += 0.42 * pulse(t - strong.t, 9); g0s = 0.35 * pulse(t - strong.t, 2.5); }
     }
-    if (fx.has('cs-hue')) { hue = kH * 2.1 + o.index * 1.3; if (lastH) { hue += 0.5 * ex(-(t - lastH.t) * 8); glow = Math.max(glow, 0.35 * ex(-(t - lastH.t) * 5)); } hue = ((hue % 6.2832) + 6.2832) % 6.2832; if (hue === 0) hue = 0.001; }
+    if (fx.has('cs-hue')) { hue = kH * 2.1 + o.index * 1.3; if (lastH) { hue += 0.5 * pulse(t - lastH.t, 8); glow = Math.max(glow, 0.35 * pulse(t - lastH.t, 5)); } hue = ((hue % 6.2832) + 6.2832) % 6.2832; if (hue === 0) hue = 0.001; }
     // ---- hiệu ứng từ mẫu trend ----
     const rnd = (n) => { const x = Math.sin(n * 12.9898 + o.index * 4.13) * 43758.5453; return x - Math.floor(x); };
     let card = [0, 0, 0, 0], p8 = [0, 0, 0, 0];
     if (fx.has('card-hop')) {
       const pos = (k) => (k <= 0 ? [0.5, 0.5] : [0.3 + 0.4 * rnd(k), 0.3 + 0.4 * rnd(k + 11)]);
       const a0 = pos(kH - 1), a1 = pos(kH); const f = lastH ? Math.min(1, (t - lastH.t) / 0.16) : 1; const e = 1 - Math.pow(1 - f, 3);
-      const pop = lastH ? 0.05 * ex(-(t - lastH.t) * 9) : 0;
+      const pop = lastH ? 0.05 * pulse(t - lastH.t, 9) : 0;
       card = [a0[0] + (a1[0] - a0[0]) * e, a0[1] + (a1[1] - a0[1]) * e, 0.56 + pop + 0.03 * u, 0];
     }
     if (fx.has('swirl-in')) card[3] = 3.4 * ex(-t * 7);
@@ -3854,26 +3863,26 @@ const FX = (() => {
     P('giatnhay', 'Giật nháy', 'beat', ['hit-zoom', 'hit-shake', 'hit-blink']),
     P('giatlac', 'Giật lắc lư', 'beat', ['hit-sway', 'hit-blink', 'hit-zoom']),
     P('flash', 'Flash trắng', 'beat', ['hit-zoomout', 'hit-flash']),
-    P('rungrgb', 'Rung tách màu', 'beat', ['hit-shake', 'hit-rgb']),
+    P('rungrgb', 'Rung RGB', 'beat', ['hit-shake', 'hit-rgb']),
     P('xoaygiat', 'Xoay giật', 'beat', ['hit-rotate', 'hit-zoom']),
     P('nhiptim', 'Nhịp tim', 'beat', ['heartbeat', 'hit-glow']),
     P('laotocdo', 'Lao tốc độ', 'beat', ['radial-blur', 'hit-zoomout']),
     P('mantrap', 'Màn trập', 'beat', ['shutter', 'hit-zoom']),
-    P('choptrang', 'Chớp đen trắng', 'beat', ['hit-bw', 'hit-zoom']),
-    P('amban', 'Chớp âm bản', 'beat', ['hit-negate', 'hit-shake']),
+    P('choptrang', 'Chớp B&W', 'beat', ['hit-bw', 'hit-zoom']),
+    P('amban', 'Âm bản', 'beat', ['hit-negate', 'hit-shake']),
     P('glitch', 'Glitch', 'beat', ['glitch', 'jitter', 'rgb-beat']),
     P('nhapnhay', 'Nhấp nháy', 'beat', ['strobe', 'zoom-bounce']),
     P('nayzoom', 'Nảy zoom', 'beat', ['zoom-bounce']),
     P('thebay', 'Thẻ ảnh bay', 'beat', ['card-hop']),
-    P('rgbmanh', 'Glitch RGB mạnh', 'beat', ['rgb-heavy', 'hit-zoom']),
-    P('duotone', 'Chớp duotone', 'beat', ['duo-flash', 'chroma']),
-    P('khoisang', 'Khối sáng chớp', 'beat', ['light-blocks', 'hit-zoom', 'chroma']),
-    P('doifilter', 'Đổi filter', 'color', ['cs-cycle', 'hit-zoom']),
-    P('bungmau', 'Đen trắng bừng màu', 'color', ['cs-bw2color', 'ramp']),
-    P('neon', 'Sắc neon', 'color', ['cs-hue', 'hit-glow']),
-    P('loangmau', 'Màu loang quét', 'color', ['cs-sweep']),
-    P('tangtoc', 'Chậm → nhanh → đổi màu', 'color', ['ramp', 'cs-sweep']),
-    P('amlanh', 'Ấm ↔ lạnh', 'color', ['cs-warmcool', 'hit-zoom']),
+    P('rgbmanh', 'RGB mạnh', 'beat', ['rgb-heavy', 'hit-zoom']),
+    P('duotone', 'Duotone', 'beat', ['duo-flash', 'chroma']),
+    P('khoisang', 'Khối sáng', 'beat', ['light-blocks', 'hit-zoom', 'chroma']),
+    P('doifilter', 'Đổi màu 1', 'color', ['cs-cycle', 'hit-zoom']),
+    P('bungmau', 'Đổi màu 2', 'color', ['cs-bw2color', 'ramp']),
+    P('neon', 'Đổi màu 3', 'color', ['cs-hue', 'hit-glow']),
+    P('loangmau', 'Đổi màu 4', 'color', ['cs-sweep']),
+    P('tangtoc', 'Đổi màu 5', 'color', ['ramp', 'cs-sweep']),
+    P('amlanh', 'Đổi màu 6', 'color', ['cs-warmcool', 'hit-zoom']),
     P('kbin', 'Phóng chậm', 'move', ['kb-in']),
     P('keolui', 'Kéo lùi', 'move', ['pull-back']),
     P('troicheo', 'Trôi chéo', 'move', ['drift-diag']),
@@ -3882,17 +3891,17 @@ const FX = (() => {
     P('zoom3d', 'Zoom 3D', 'move', ['zoom3d']),
     P('luotphim', 'Lướt phim', 'move', ['pan-film']),
     P('tho', 'Thở nhẹ', 'move', ['breathe', 'glow']),
-    P('kinhmo', 'Kính mờ quét', 'special', ['liquify']),
+    P('kinhmo', 'Kính mờ', 'special', ['liquify']),
     P('vanhoa', 'Kính vạn hoa', 'special', ['kaleido', 'orbit']),
     P('longkhung', 'Lồng khung', 'special', ['frame-in']),
     P('langkinh', 'Lăng kính', 'special', ['chroma', 'hit-zoom']),
     P('mongmo', 'Mộng mơ', 'special', ['glow', 'drift']),
     P('phimcu', 'Phim cũ', 'special', ['flicker', 'grain']),
     P('luoinhan', 'Lưới nhân bản', 'special', ['tile-wall']),
-    P('ghepdoi', 'Ghép đôi ảnh mờ', 'special', ['stack2', 'kb-in']),
-    P('xoan', 'Xoắn mở đầu', 'special', ['swirl-in', 'drift']),
-    P('dai3o', 'Dải 3 ô chạy', 'special', ['grid3', 'hit-glow']),
-    P('dai2o', 'Dải 2 ô gương', 'special', ['mirror2']),
+    P('ghepdoi', 'Ghép đôi', 'special', ['stack2', 'kb-in']),
+    P('xoan', 'Xoắn', 'special', ['swirl-in', 'drift']),
+    P('dai3o', 'Dải 3 ô', 'special', ['grid3', 'hit-glow']),
+    P('dai2o', 'Dải 2 ô', 'special', ['mirror2']),
   ];
   // bộ màu (LUT) theo thể loại: bấm là áp màu, không đổi hiệu ứng
   const L = (lut, vi, cat) => ({ id: 'lut:' + lut, vi, cat, fx: [], lut });
@@ -3900,7 +3909,7 @@ const FX = (() => {
     L('none', 'Màu gốc', 'lut-land'), L('land-green', 'Xanh tươi', 'lut-land'), L('land-steppe', 'Thảo nguyên', 'lut-land'), L('land-golden', 'Hoàng hôn', 'lut-land'), L('land-teal', 'Biển trời', 'lut-land'), L('land-mist', 'Sương núi', 'lut-land'), L('teal-orange', 'Teal & cam', 'lut-land'),
     L('skin-korea', 'Hàn Quốc', 'lut-face'), L('skin-bright', 'Da sáng', 'lut-face'), L('skin-warm', 'Nắng ấm', 'lut-face'), L('skin-film', 'Film', 'lut-face'), L('skin-ash', 'Xám khói', 'lut-face'), L('soft', 'Pastel', 'lut-face'),
     L('moody', 'Tối trầm', 'lut-mood'), L('plum', 'Tím đêm', 'lut-mood'), L('night-neon', 'Đêm neon', 'lut-mood'), L('cinema', 'Điện ảnh', 'lut-mood'), L('vintage', 'Hoài cổ', 'lut-mood'), L('bw', 'Đen trắng', 'lut-mood'), L('duo-blue', 'Duotone xanh', 'lut-mood'), L('duo-pink', 'Duotone hồng', 'lut-mood'), L('duo-violet', 'Duotone tím', 'lut-mood'));
-  const CATS = [['beat', 'Giật theo nhạc'], ['color', 'Filter chuyển màu'], ['move', 'Chuyển động'], ['special', 'Đặc biệt'], ['lut-land', 'Màu phong cảnh'], ['lut-face', 'Màu chân dung'], ['lut-mood', 'Màu tâm trạng']];
+  const CATS = [['beat', 'Giật theo nhạc'], ['color', 'Đổi màu'], ['move', 'Chuyển động'], ['special', 'Đặc biệt'], ['lut-land', 'Màu phong cảnh'], ['lut-face', 'Màu chân dung'], ['lut-mood', 'Màu khác']];
   const BY = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   const NEED_HITS = (f) => /^hit-|^cs-|shutter|radial-blur|heartbeat/.test(f);
 
@@ -3968,7 +3977,8 @@ const FX = (() => {
   function ensureHits(x) {
     if (x.hits && x.hits.length > 1) return;
     const bs = (st.music && st.music.beats) || [];
-    const own = bs.filter((q) => q > x.t0 + 0.04 && q < x.t1 - 0.06).map((q) => ({ t: +(q - x.t0).toFixed(3), s: 0.6 }));
+    const iv = bs.length > 2 ? (bs[bs.length - 1] - bs[0]) / (bs.length - 1) : 0.5; const step = iv < 0.36 ? 2 : 1; // nhạc rất nhanh: đập mỗi 2 phách cho đỡ rối
+    const own = bs.filter((q, k) => k % step === 0 && q > x.t0 + 0.04 && q < x.t1 - 0.06).map((q) => ({ t: +(q - x.t0).toFixed(3), s: 0.6 }));
     x.hits = [{ t: 0, s: 0.85 }].concat(own);
   }
   function applyTo(slot, pid) {
@@ -4103,11 +4113,11 @@ const IMG_EXT = /\.(jpe?g|jfif|png|webp|gif|bmp|heic|heif|avif|tiff?|ico)$/i, VI
 function init() {
   $$('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic, e.closest('#mobnav') || e.closest('.tab') ? 22 : e.closest('.small') ? 16 : 20); });
   for (const [k, p] of Object.entries(S.PLATFORMS)) $('#selPlatform').append(el('option', { value: k }, p.name));
-  $('#selRecipe').append(el('option', { value: 'auto' }, 'Auto (AI chọn + pha trộn)'));
+  $('#selRecipe').append(el('option', { value: 'auto' }, 'Auto'));
   const rl = REC.list();
   $('#selRecipe').append(el('optgroup', { label: 'Sôi động · giật theo nhạc' }, ...rl.filter((r) => r.style !== 'chill').map((r) => el('option', { value: r.id, title: r.desc }, r.vi))));
   $('#selRecipe').append(el('optgroup', { label: 'Nhẹ nhàng' }, ...rl.filter((r) => r.style === 'chill').map((r) => el('option', { value: r.id, title: r.desc }, r.vi))));
-  for (const g of DIR.genreList()) $('#selGenre').append(el('option', { value: g.id }, g.id === 'auto' ? 'Auto (tự nhận)' : g.vi));
+  for (const g of DIR.genreList()) $('#selGenre').append(el('option', { value: g.id }, g.id === 'auto' ? 'Auto' : g.vi));
   syncPicks();
   PLAY.setup($('#gl'));
   PLAY.P.onTime = onTime; PLAY.P.onEnd = () => playIcon(false);
@@ -4235,10 +4245,7 @@ function updateEmpty() {
     const nf = st.files.length, pend = st.files.filter((id) => st.media[id].status !== 'done').length;
     const msg = !nf ? 'Thêm ảnh, video và nhạc để bắt đầu' : !st.musicFile ? `Đã có ${nf} file · hãy chọn nhạc` : pend ? `Đang phân tích ${nf - pend}/${nf} file…` : 'Sẵn sàng · bấm Tạo video';
     e.innerHTML = '';
-    e.append(el('div', { class: 'ec' }, icEl(!nf ? 'media' : !st.musicFile ? 'music' : 'wand', 30), el('b', {}, msg),
-      el('div', { class: 'row', style: 'justify-content:center' },
-        !nf ? el('button', { class: 'btn primary', onclick: () => $('#fileIn').click() }, icEl('plus', 16), 'Thêm file') : !st.musicFile ? el('button', { class: 'btn primary', onclick: () => { mobile('music'); libTab('music'); } }, icEl('music', 16), 'Chọn nhạc') : el('button', { class: 'btn primary', onclick: () => build(false) }, icEl('wand', 16), 'Tạo video'),
-        el('button', { class: 'btn', onclick: showGuide }, icEl('help', 16), 'Hướng dẫn'))));
+    e.append(el('div', { class: 'ec' }, icEl(!nf ? 'media' : !st.musicFile ? 'music' : 'wand', 30), el('b', {}, msg)));
   }
   $('#bExport').disabled = !has; $('#bVariant').disabled = !has;
   $('#tlInfo').textContent = st.plan ? `${st.plan.slots.length} đoạn · ${fmt(PLAY.duration())} · ${Math.round(st.music.bpm)} BPM` + (st.plan.recipe ? ' · 🎨 ' + (st.plan.recipe.mix ? st.plan.recipe.mix.map((r) => r.vi).join(' + ') : st.plan.recipe.vi) : '') : '';
@@ -4338,21 +4345,21 @@ function renderMusicTab() {
   const b = $('#tbMusic'); b.innerHTML = '';
   const inp = el('input', { type: 'file', accept: 'audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.amr,.wma', hidden: true, onchange: (e) => { if (e.target.files[0]) setMusic(e.target.files[0]); } });
   const vinp = el('input', { type: 'file', accept: 'video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp', hidden: true, onchange: (e) => { if (e.target.files[0]) setMusic(e.target.files[0], true); } });
-  b.append(el('div', { class: 'cur' }, el('b', {}, st.musicName || 'Chưa chọn nhạc'), el('div', { class: 'small muted' }, st.music ? `${Math.round(st.music.bpm)} BPM · ${fmt(st.music.duration)} · ${st.music.sections.length} đoạn nhạc` : st.musicName ? 'Đang phân tích…' : 'Chọn bài nhạc riêng của bạn (mp3, m4a, wav…)')),
-    el('div', { class: 'row', style: 'margin-bottom:10px' }, el('label', { class: 'btn primary' }, inp, st.musicName ? 'Đổi bài nhạc…' : 'Chọn file nhạc…'), el('label', { class: 'btn' }, vinp, '🎬 Lấy nhạc từ video…')));
+  b.append(el('div', { class: 'cur' }, el('b', {}, st.musicName || 'Chưa chọn nhạc'), el('div', { class: 'small muted' }, st.music ? `${Math.round(st.music.bpm)} BPM · ${fmt(st.music.duration)} · ${st.music.sections.length} đoạn nhạc` : st.musicName ? 'Đang phân tích…' : 'mp3, m4a, wav… hoặc tiếng từ video')),
+    el('div', { class: 'row mbtns' }, el('label', { class: 'btn small primary' }, inp, icEl('music', 15), st.musicName ? 'Đổi nhạc' : 'Nhập file nhạc'), el('label', { class: 'btn small' }, vinp, icEl('media', 15), 'Trích nhạc video')));
   // trích nhạc từ video đã có trong thư viện
   const vids = st.files.map((id) => st.media[id]).filter((m) => m.kind === 'video' && m.status === 'done' && (m.shots || []).some((x) => x.hasAudio));
   if (vids.length) {
     const sel = el('select', {}, ...vids.map((m) => el('option', { value: m.id }, m.name)));
-    b.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Hoặc lấy tiếng từ video trong thư viện'), el('div', { class: 'row' }, sel, el('button', { class: 'btn small', onclick: () => setMusic(st.media[sel.value].file, true) }, 'Dùng làm nhạc'))));
+    b.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Trích nhạc từ video trong thư viện'), el('div', { class: 'row' }, sel, el('button', { class: 'btn small', onclick: () => setMusic(st.media[sel.value].file, true) }, 'Trích'))));
   }
-  if (st.musicBuf) b.append(el('div', { class: 'row', style: 'margin:4px 0 8px' }, el('button', { class: 'btn small', onclick: () => saveMusicFile(false) }, 'Lưu cả bài ra file'), st.musicRange ? el('button', { class: 'btn small', onclick: () => saveMusicFile(true) }, 'Lưu đoạn đã chọn') : null));
+  if (st.musicBuf) b.append(el('div', { class: 'row', style: 'margin:4px 0 8px' }, el('button', { class: 'btn small', onclick: () => saveMusicFile(false) }, 'Lưu cả bài'), st.musicRange ? el('button', { class: 'btn small', onclick: () => saveMusicFile(true) }, 'Lưu đoạn đã chọn') : null));
   if (st.music) {
     const r = st.musicRange;
     b.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Chọn đoạn nhạc'),
       el('div', { class: 'meta' }, r ? `Đã chọn ${fmt(r.a)} – ${fmt(r.b)} (${Math.round(r.b - r.a)} giây).` : 'Chưa chọn: AI tự chọn đoạn hay nhất theo độ dài ở thanh trên.'),
       el('div', { class: 'meta' }, 'Trên timeline: kéo hai đầu thanh nhạc để cắt (kéo tới đâu nghe tới đó), kéo giữa để dời cả đoạn, bấm một chỗ trên thanh để nghe từ đó.'),
-      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => $('#bListen').click() }, '▶ Nghe đoạn đã chọn'), r ? el('button', { class: 'btn small', onclick: () => { st.musicRange = null; TL.draw(); renderMusicTab(); rangeChanged(true); } }, 'Bỏ chọn') : null)));
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => $('#bListen').click() }, 'Nghe đoạn chọn'), r ? el('button', { class: 'btn small', onclick: () => { st.musicRange = null; TL.draw(); renderMusicTab(); rangeChanged(true); } }, 'Bỏ chọn') : null)));
     const secs = el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Cấu trúc bài (bấm để chọn nhanh đoạn đó)'));
     st.music.sections.forEach((s) => secs.append(el('div', { class: 'kv', style: 'cursor:pointer', onclick: () => { st.musicRange = { a: s.start, b: s.end }; TL.fit(s.start - 3, s.end + 3); rangeChanged(true); renderMusicTab(); PLAY.playRange(s.start, Math.min(s.end, s.start + 8)); } }, el('span', {}, S.SECTION_NAMES[s.label] || s.label), el('b', {}, fmt(s.start) + ' – ' + fmt(s.end)))));
     b.append(secs);
@@ -4379,7 +4386,7 @@ function showIntent() {
   h.append(el('span', {}, 'AI hiểu:'));
   const gname = (id) => (DIR.genreList().find((g) => g.id === id) || {}).vi || id;
   if (st.genre !== 'auto') tag(gname(st.genre)); else if (it.genre) tag(gname(it.genre));
-  if (it.recipe) tag('Công thức: ' + REC.BY[it.recipe].vi);
+  if (it.recipe) tag('Phong cách: ' + REC.BY[it.recipe].vi);
   if (it.mood) tag({ chill: 'Nhẹ nhàng', energetic: 'Sôi động', mixed: 'Cảm xúc + sôi động' }[it.mood] || it.mood);
   if (it.trend) tag('Giật theo nhạc'); if (it.velocity) tag('Velocity'); if (it.duration) tag(it.duration + ' giây');
   Object.keys(it.boost || {}).slice(0, 5).forEach((k) => tag('Ưu tiên: ' + LABEL_VI[k]));
@@ -4595,23 +4602,24 @@ const sl = (label, min, max, step, val, fmtv, onInput, onChange) => { const r = 
 const chips = (items, cur, on) => el('div', { class: 'chips' }, ...items.map(([k, n]) => el('span', { class: 'c' + (k === cur ? ' sel' : ''), onclick: () => on(k) }, n)));
 function renderInspector() {
   const b = $('#inspBody'); b.innerHTML = '';
-  if (!st.plan) { b.append(el('h4', {}, 'Cài đặt dựng'), globalSettings()); return; }
+  const hb = () => el('button', { class: 'btn small', style: 'float:right;margin-top:-4px', onclick: showGuide }, icEl('help', 14), 'Hướng dẫn');
+  if (!st.plan) { b.append(el('h4', {}, 'Cài đặt dựng', hb()), globalSettings()); return; }
   const s = st.sel;
   if (s && s.type === 'slot' && st.plan.slots[s.i]) return slotPanel(b, s.i);
   if (s && s.type === 'title') { const t = st.plan.titles.find((x) => x.id === s.id); if (t) return titlePanel(b, t); }
   if (s && s.type === 'music') return musicPanel(b);
   if (s && s.type === 'sfx' && st.plan.sfx[s.k]) return sfxPanel(b, s.k);
   const p = st.plan, d = p.director;
-  b.append(el('h4', {}, 'Video này'));
+  b.append(el('h4', {}, 'Video này', hb()));
   const nLock = p.slots.filter((x) => x.lockFx).length;
   if (st.fxAll || nLock || st.oneImage) b.append(el('div', { class: 'grp' }, st.oneImage && st.media[st.oneImage] ? el('div', { class: 'kv' }, 'Chế độ một ảnh', el('b', {}, st.media[st.oneImage].name)) : null,
     st.fxAll ? el('div', { class: 'kv' }, 'Hiệu ứng cả video', el('b', {}, FX.BY[st.fxAll].vi)) : null, nLock && !st.fxAll ? el('div', { class: 'kv' }, 'Đoạn chọn hiệu ứng tay', el('b', {}, nLock + '/' + p.slots.length)) : null,
-    el('div', { class: 'meta', style: 'margin:6px 0 0' }, 'Công thức bên dưới chỉ còn quyết định nhịp cắt, chuyển cảnh và màu; hiệu ứng theo lựa chọn của bạn.')));
-  if (p.recipe) b.append(el('div', { class: 'grp' }, el('div', { class: 'kv' }, 'Công thức chính', el('b', {}, p.recipe.vi)), p.recipe.mix ? el('div', { class: 'kv' }, 'Pha trộn', el('b', {}, p.recipe.mix.map((x) => x.vi).join(' · '))) : null, el('div', { class: 'meta', style: 'margin:6px 0 0' }, p.recipe.desc || '')));
+    el('div', { class: 'meta', style: 'margin:6px 0 0' }, 'Phong cách bên dưới chỉ còn quyết định nhịp cắt, chuyển cảnh và màu; hiệu ứng theo lựa chọn của bạn.')));
+  if (p.recipe) b.append(el('div', { class: 'grp' }, el('div', { class: 'kv' }, 'Phong cách', el('b', {}, p.recipe.vi)), p.recipe.mix ? el('div', { class: 'kv' }, 'Pha trộn', el('b', {}, p.recipe.mix.map((x) => x.vi).join(' · '))) : null, el('div', { class: 'meta', style: 'margin:6px 0 0' }, p.recipe.desc || '')));
   b.append(el('div', { class: 'grp' }, el('div', { class: 'kv' }, 'Thể loại', el('b', {}, d.genreVi)), el('div', { class: 'kv' }, 'Hiểu nội dung', el('b', {}, AN.clipState.status === 'ready' ? 'CLIP (trên máy)' : 'Chỉ số hình ảnh')),
     d.chapters && d.chapters.length ? el('div', { class: 'kv' }, 'Khung nội dung', el('b', {}, d.chapters.map((c) => c.vi).join(' → '))) : null));
   const mixCb = el('input', { type: 'checkbox', checked: st.mixRecipes }); mixCb.onchange = () => { st.mixRecipes = mixCb.checked; build(false); };
-  b.append(el('div', { class: 'grp' }, el('label', { class: 'row', style: 'cursor:pointer' }, mixCb, 'Pha trộn nhiều công thức theo đoạn nhạc')));
+  b.append(el('div', { class: 'grp' }, el('label', { class: 'row', style: 'cursor:pointer' }, mixCb, 'Pha trộn phong cách')));
   b.append(el('div', { class: 'meta' }, 'Bấm vào một đoạn trên timeline hoặc bấm thẳng vào ảnh/chữ trên màn hình để chỉnh riêng.'));
   b.append(globalSettings());
 }
@@ -4622,11 +4630,11 @@ function globalSettings() {
   const gfx = el('div', { class: 'row' }, ...Object.entries(S.GLOBAL_FX).filter(([k]) => k !== 'sharpen').map(([k, n]) => { const cb = el('input', { type: 'checkbox', checked: st.plan && (st.plan.settings.globalFx || []).includes(k), disabled: !st.plan }); cb.onchange = () => commit(() => { const s = new Set(st.plan.settings.globalFx || []); cb.checked ? s.add(k) : s.delete(k); st.plan.settings.globalFx = [...s]; }); return el('label', { class: 'row small' }, cb, n); }));
   const sfx = el('input', { type: 'checkbox', checked: st.settings.sfx }); sfx.onchange = () => { st.settings.sfx = sfx.checked; if (st.plan) commit(() => { st.plan.settings.sfx = sfx.checked; }, false); };
   const clipCb = el('input', { type: 'checkbox', checked: st.settings.useClip }); clipCb.onchange = () => { st.settings.useClip = clipCb.checked; };
-  w.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Ảnh/video khác khung (ngang ↔ dọc)'), fit),
+  w.append(el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Khác khung hình'), fit),
     el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Màu chung'), lut),
-    el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Hiệu ứng toàn video'), gfx),
+    el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Lớp phủ'), gfx),
     el('div', { class: 'grp' }, sl('Tiếng gốc', 0, 1, 0.05, st.settings.origAudio, (v) => Math.round(v * 100) + '%', null, (v) => { st.settings.origAudio = v; if (st.plan) commit(() => { st.plan.slots.forEach((x) => { if (x.clip.hasAudio && !x.velocity) x.audio.orig = v; }); }, false); }),
-      el('label', { class: 'row small', style: 'margin-top:6px' }, sfx, 'Tiếng hiệu ứng chuyển cảnh cho video quay (mặc định tắt; ảnh và kiểu giật theo nhạc không bao giờ chèn)'), el('label', { class: 'row small', style: 'margin-top:6px' }, clipCb, 'Hiểu nội dung ảnh bằng AI (tải mô hình 1 lần)')));
+      el('label', { class: 'row small', style: 'margin-top:6px' }, sfx, 'Tiếng chuyển cảnh (chỉ video quay)'), el('label', { class: 'row small', style: 'margin-top:6px' }, clipCb, 'AI hiểu nội dung ảnh')));
   return w;
 }
 function slotPanel(b, i) {
@@ -4720,7 +4728,7 @@ function musicPanel(b) {
     sl('Mờ dần', 0, Math.min(6, TT / 2), 0.1, p.music.fadeOut || 0, (v) => v.toFixed(1) + 's', null, (v) => commit(() => { p.music.fadeOut = v; }, false)),
     sl('Tiếng hiệu ứng', 0, 1.5, 0.05, p.settings.sfxVolume != null ? p.settings.sfxVolume : 1, (v) => Math.round(v * 100) + '%', null, (v) => commit(() => { p.settings.sfxVolume = v; }, false))),
     el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Đoạn nhạc'), el('div', { class: 'meta' }, r ? `${fmt(r.a)} – ${fmt(r.b)} (${Math.round(r.b - r.a)} giây). Kéo hai đầu thanh nhạc trên timeline để cắt lại; khi đổi, nút “Tạo lại theo đoạn nhạc này” hiện ra.` : ''),
-      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => $('#bListen').click() }, '▶ Nghe đoạn đã chọn'), el('button', { class: 'btn small', onclick: () => select(null) }, '← Chung'))));
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => $('#bListen').click() }, 'Nghe đoạn chọn'), el('button', { class: 'btn small', onclick: () => select(null) }, '← Chung'))));
 }
 function sfxPanel(b, k) {
   const p = st.plan, e = p.sfx[k];
