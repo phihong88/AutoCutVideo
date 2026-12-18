@@ -195,7 +195,13 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 @media (max-width: 820px) {
   #edbar { justify-content: flex-start; } #edbar button { padding: 2px 7px; }
   /* khóa hai mảng: [Phát] [đồng hồ] | [thanh công cụ] — cột cố định nên số giây đổi cũng không làm thanh công cụ xê dịch */
-  #transport { display: grid; grid-template-columns: 40px 96px; column-gap: 6px; align-items: center; }
+  /* Phát + đồng hồ chuyển lên cùng hàng với “Nghe đoạn chọn” (bằng JS placeTransport); bỏ − + và nút vừa khung */
+  #transport { display: none; }
+  .tlbar { gap: 6px; overflow-x: auto; scrollbar-width: none; } .tlbar::-webkit-scrollbar { display: none; }
+  .tlbar .tlzoom, .tlbar #bFit { display: none !important; }
+  .tlbar > * { flex: none; } .tlbar .sp { flex: 1 1 0; min-width: 0; }
+  .tlbar #bPlay { width: 36px; height: 34px; } .tlbar #tc { width: 88px; min-width: 88px; max-width: 88px; font-size: 11px; }
+  .tlbar .btn.small { padding-left: 7px; padding-right: 7px; gap: 4px; } .tlbar #bRebuildRange > :not(.t) { display: none; } .tlbar:has(#bRebuildRange:not(.hide)) #bListen > :not(.t) { display: none; } .tlbar #bPlay { width: 34px; } .tlbar #tc { width: 84px; min-width: 84px; max-width: 84px; } .tlbar #bListen .t, .tlbar #bRebuildRange .t { white-space: nowrap; } .tlbar .btn .t { font-size: 11px; }
   #edbar { display: none !important; }
   /* menu dưới cùng: vuốt ngang, mỗi nút giữ độ rộng cố định */
   #mobnav button { flex: 0 0 auto; min-width: 66px; padding: 0 6px; } #mobnav button.hide { display: none; } #mobnav button:disabled { opacity: .35; }
@@ -5283,7 +5289,7 @@ function init() {
   // nút loa đầu thanh video: tắt/bật toàn bộ âm thanh gốc
   const bm = el('button', { id: 'bMuteAll', class: 'tlmute', title: 'Tắt / bật toàn bộ âm thanh gốc', onclick: () => { if (!st.plan) return; commit(() => { st.plan.settings.muteOrig = !st.plan.settings.muteOrig; }, false); syncMute(); toast(st.plan.settings.muteOrig ? 'Đã tắt toàn bộ âm thanh gốc' : 'Đã bật âm thanh gốc'); } });
   $('#tlbox').append(bm); syncMute();
-  addZoomCtl();
+  addZoomCtl(); placeTransport(); window.matchMedia('(max-width: 820px)').addEventListener('change', placeTransport);
   GZ.init($('#ov'), st, { select, snapshot, changed: (final, snap) => { if (final) { if (snap) { st.undo.push(snap); st.redo = []; } afterEdit(true); } else { PLAY.refresh(); } }, pause: () => togglePlay(false) });
   bind(); renderLib(); renderMusicTab(); renderTextTab(); renderInspector(); layout(); updateEmpty();
   window.addEventListener('resize', () => { layout(); TL.draw(); });
@@ -5407,6 +5413,12 @@ function addZoomCtl() {
   rg.oninput = () => TL.setPps(Math.pow(2, +rg.value));
   const box = el('div', { class: 'tlzoom' }, el('button', { class: 'ib small', title: 'Thu nhỏ timeline', onclick: () => TL.zoomBy(1 / 1.5) }, el('span', {}, '−')), rg, el('button', { class: 'ib small', title: 'Giãn rộng timeline (hoặc vuốt hai ngón)', onclick: () => TL.zoomBy(1.5) }, el('span', {}, '+')));
   $('#bFit').before(box); st._zoomRg = rg;
+}
+// điện thoại: đưa nút Phát + đồng hồ lên thanh timeline; máy tính: trả về chỗ cũ
+function placeTransport() {
+  const bar = $('.tlbar'), tr = $('#transport'), pl = $('#bPlay'), tc = $('#tc'); if (!bar || !tr || !pl || !tc) return;
+  if (isMobile()) { if (pl.parentNode !== bar) { bar.prepend(tc); bar.prepend(pl); } }
+  else if (pl.parentNode !== tr) { tr.insertBefore(tc, tr.firstChild); tr.insertBefore(pl, tc); }
 }
 function syncZoom() { if (st._zoomRg) st._zoomRg.value = Math.log2(TL.T.pps); }
 
