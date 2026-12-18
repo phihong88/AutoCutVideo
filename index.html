@@ -195,7 +195,11 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 @media (max-width: 820px) {
   #edbar { justify-content: flex-start; } #edbar button { padding: 2px 7px; }
   /* khóa hai mảng: [Phát] [đồng hồ] | [thanh công cụ] — cột cố định nên số giây đổi cũng không làm thanh công cụ xê dịch */
-  #transport { display: grid; grid-template-columns: 40px 96px minmax(0, 1fr); column-gap: 6px; align-items: center; }
+  #transport { display: grid; grid-template-columns: 40px 96px; column-gap: 6px; align-items: center; }
+  #edbar { display: none !important; }
+  /* menu dưới cùng: vuốt ngang, mỗi nút giữ độ rộng cố định */
+  #mobnav button { flex: 0 0 auto; min-width: 66px; padding: 0 6px; } #mobnav button.hide { display: none; } #mobnav button:disabled { opacity: .35; }
+  #mobnav .msep { flex: none; width: 1px; margin: 12px 3px; background: var(--line2); }
   #tc { width: 96px; min-width: 96px; max-width: 96px; overflow: hidden; white-space: nowrap; text-align: left; font-size: 11.5px; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; contain: layout paint; }
   #edbar { min-width: 0; width: 100%; border-left: 1px solid var(--line2); padding-left: 6px; }
 }
@@ -324,6 +328,13 @@ body.manual #dirbar .acts { margin-left: auto; }
   <button data-m="text"><span data-ic="text"></span><span>Chữ</span></button>
   <button data-m="fx"><span data-ic="fx"></span><span>Hiệu ứng</span></button>
   <button data-m="trans"><span data-ic="trans"></span><span>Chuyển cảnh</span></button>
+  <span class="msep"></span>
+  <button data-a="split"><span data-ic="scissors"></span><span>Tách</span></button>
+  <button data-a="del"><span data-ic="trash"></span><span>Xóa</span></button>
+  <button data-a="speed"><span data-ic="speed"></span><span>Tốc độ</span></button>
+  <button data-a="audio"><span data-ic="volume"></span><span>Âm thanh</span></button>
+  <button data-a="swap" class="hide"><span data-ic="swap"></span><span>Thay</span></button>
+  <span class="msep"></span>
   <button data-m="edit"><span data-ic="edit"></span><span>Tùy chỉnh</span></button>
   <button data-m="settings"><span data-ic="gear"></span><span>Cài đặt</span></button>
 </nav>
@@ -5312,7 +5323,9 @@ function bind() {
     PLAY.playRange(r.a, r.b, (t) => { TL.T.audition = t; TL.draw(); if (t == null) listenUi(false); });
   };
   $('#bRebuildRange').onclick = () => build(false);
-  $$('#mobnav button').forEach((b) => (b.onclick = () => mobile(b.dataset.m)));
+  $$('#mobnav button[data-m]').forEach((b) => (b.onclick = () => mobile(b.dataset.m)));
+  const MA = { split: () => splitAtPlayhead(), del: () => deleteSlot(curSlot()), speed: () => openSlotTab('speed'), audio: () => openSlotTab('speed'), swap: () => openSlotTab('clip') };
+  $$('#mobnav button[data-a]').forEach((b) => (b.onclick = () => { if (st.plan && !b.disabled) MA[b.dataset.a](); }));
   $$('.sheet-grip').forEach((g) => (g.onclick = () => mobile(null)));
   document.addEventListener('keydown', (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -5331,7 +5344,7 @@ function mobile(which) {
   if (which === 'edit' && st.sel && (st.sel.type === 'trans' || st.sel.type === 'music' || st.sel.type === 'sfx')) { st.sel = null; renderInspector(); TL.draw(); }
   if (which && $('#mobnav button.on') && $('#mobnav button.on').dataset.m === which) which = null; // bấm lại thì đóng
   const lib = ['media', 'music', 'text'].includes(which); if (which === 'fx' || which === 'trans') st.dockMode = which;
-  $$('#mobnav button').forEach((b) => b.classList.toggle('on', b.dataset.m === which));
+  $$('#mobnav button[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === which));
   $('#lib').classList.toggle('open', !!which && lib);
   $('#insp').classList.toggle('open', which === 'edit');
   $('#fxdock').classList.toggle('hide', which !== 'fx' && which !== 'trans'); $('#fxdock').classList.toggle('tall', which === 'trans');
@@ -5733,11 +5746,18 @@ function commit(fn, structural) { pushUndo(); fn(); if (structural !== false) PL
 function afterEdit(full) { PLAY.refresh(); TL.draw(); GZ.draw(); syncMute(); if (full) { renderInspector(); updateEmpty(); saveSoon(); renderEdbar(); } }
 function titlesChanged(final, snap) { if (final) { if (snap) { st.undo.push(snap); st.redo = []; } afterEdit(true); } else { GZ.draw(); } }
 
-function select(s) { st.sel = s; renderInspector(); TL.draw(); GZ.draw(); FX.srcChanged(); FX.render(); if (s && isMobile() && $('#insp').classList.contains('open') === false && s.type !== 'music') {} }
+function select(s) { st.sel = s; syncMobAct(); renderInspector(); TL.draw(); GZ.draw(); FX.srcChanged(); FX.render(); if (s && isMobile() && $('#insp').classList.contains('open') === false && s.type !== 'music') {} }
 
 // ---------- công cụ chỉnh sửa thủ công: tách, xóa, cắt mép, tốc độ ----------
 function curSlot() { if (!st.plan) return -1; if (st.sel && st.sel.type === 'slot' && st.plan.slots[st.sel.i]) return st.sel.i; return PLAY.findSlot(PLAY.P.T || 0); }
+// menu dưới cùng (điện thoại): Xóa mờ khi chỉ còn 1 đoạn, “Thay” chỉ hiện khi đang chọn một đoạn ảnh/video
+function syncMobAct() {
+  const has = !!st.plan, one = !has || st.plan.slots.length < 2;
+  $$('#mobnav button[data-a]').forEach((b) => { const a = b.dataset.a; b.disabled = !has || (a === 'del' && one); });
+  const sw = $('#mobnav button[data-a=swap]'); if (sw) sw.classList.toggle('hide', !(has && st.sel && st.sel.type === 'slot'));
+}
 function renderEdbar() {
+  syncMobAct();
   const b = $('#edbar'); b.innerHTML = ''; if (!st.plan) return;
   const btn = (icn, t, fn, dis) => el('button', { title: t, disabled: !!dis, onclick: fn }, icEl(icn, 18), el('span', { class: 'lbl2' }, t));
   b.append(btn('scissors', 'Tách', splitAtPlayhead), btn('trash', 'Xóa', () => deleteSlot(curSlot()), st.plan.slots.length < 2), el('span', { class: 'sep' }),
@@ -5860,6 +5880,7 @@ function delTitle(id) { commit(() => { st.plan.titles = st.plan.titles.filter((x
 const sl = (label, min, max, step, val, fmtv, onInput, onChange) => { const r = el('input', { type: 'range', min, max, step, value: val }); const v = el('span', {}, fmtv(val)); r.oninput = () => { v.textContent = fmtv(+r.value); onInput && onInput(+r.value); }; r.onchange = () => onChange(+r.value); return el('div', { class: 'sl' }, el('span', {}, label), r, v); };
 const chips = (items, cur, on) => el('div', { class: 'chips' }, ...items.map(([k, n]) => el('span', { class: 'c' + (k === cur ? ' sel' : ''), onclick: () => on(k) }, n)));
 function renderInspector() {
+  syncMobAct();
   const b = $('#inspBody'); b.innerHTML = '';
   const hb = () => el('span', { style: 'float:right;margin-top:-4px;display:flex;gap:6px' }, isMobile() ? el('button', { class: 'btn small', onclick: () => $('#bNew').click() }, icEl('newfile', 14), 'Dự án mới') : null, el('button', { class: 'btn small', onclick: showGuide }, icEl('help', 14), 'Hướng dẫn'));
   if (!st.plan) { b.append(el('h4', {}, 'Tùy chỉnh', hb()), frameSection(), globalSettings()); return; }
