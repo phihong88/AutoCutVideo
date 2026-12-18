@@ -5939,10 +5939,9 @@ function frameSection() {
   const box = (w, h) => { const k = 18 / Math.max(w, h); return el('i', { class: 'arbox', style: `width:${Math.round(w * k)}px;height:${Math.round(h * k)}px` }); };
   const tile = (on, ic2, name, sub, fn) => el('div', { class: 'artile' + (on ? ' sel' : ''), onclick: fn }, el('div', { class: 'arico' }, ic2), el('div', { class: 'arname' }, name), sub ? el('div', { class: 'arsub' }, sub) : null);
   const plats = Object.entries(S.PLATFORMS).filter(([k]) => k !== 'custom').map(([k, p]) => tile(cur === k, box(p.w, p.h), p.name.replace('Instagram ', '').replace('YouTube Shorts', 'Shorts').replace('YouTube (ngang)', 'YouTube').replace('Điện ảnh 2.39:1', 'Điện ảnh'), ratioLabel(...simp(p.w, p.h)), () => setPlatform(k)));
-  const rats = RATIOS.map(([n, a, b]) => tile(curR && Math.abs(curR[0] / curR[1] - a / b) < 1e-3, box(a, b), n, null, () => setPlatform('custom', [a, b])));
-  const isOther = curR && !RATIOS.some(([, a, b]) => Math.abs(curR[0] / curR[1] - a / b) < 1e-3);
-  rats.push(tile(isOther, el('span', { class: 'arplus' }, '+'), 'Tùy chỉnh', isOther ? ratioLabel(curR[0], curR[1]) : null, () => askRatio()));
-  return el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Nền tảng'), el('div', { class: 'argrid' }, ...plats), el('div', { class: 'lb', style: 'margin-top:10px' }, 'Tỉ lệ khung hình'), el('div', { class: 'argrid' }, ...rats));
+  // ô “Tùy chỉnh” nằm ngay sau “Điện ảnh”, bấm để nhập tỉ lệ riêng
+  plats.push(tile(!!curR, el('span', { class: 'arplus' }, '+'), 'Tùy chỉnh', curR ? ratioLabel(curR[0], curR[1]) : null, () => askRatio()));
+  return el('div', { class: 'grp' }, el('div', { class: 'lb' }, 'Tỉ lệ khung hình'), el('div', { class: 'argrid' }, ...plats));
 }
 function simp(w, h) { const g = (a, b) => (b ? g(b, a % b) : a); const d = g(w, h); const a = w / d, b = h / d; return a > 30 || b > 30 ? [+(w / h).toFixed(2), 1] : [a, b]; }
 function askRatio() {
