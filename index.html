@@ -192,7 +192,13 @@ details.adv summary { cursor: pointer; color: var(--text2); font-size: 12.5px; m
 #edbar button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; color: var(--text); padding: 3px 8px; border-radius: 8px; cursor: pointer; font-size: 11px; }
 #edbar button:hover { background: var(--panel2); } #edbar button:disabled { opacity: .35; } #edbar .sep { width: 1px; background: var(--line2); margin: 4px 4px; flex: none; }
 #edbar .lbl2 { color: var(--text2); white-space: nowrap; }
-@media (max-width: 820px) { #edbar { justify-content: flex-start; } #edbar button { padding: 2px 7px; } #tc { font-size: 11.5px; white-space: nowrap; } }
+@media (max-width: 820px) {
+  #edbar { justify-content: flex-start; } #edbar button { padding: 2px 7px; }
+  /* khóa hai mảng: [Phát] [đồng hồ] | [thanh công cụ] — cột cố định nên số giây đổi cũng không làm thanh công cụ xê dịch */
+  #transport { display: grid; grid-template-columns: 40px 96px minmax(0, 1fr); column-gap: 6px; align-items: center; }
+  #tc { width: 96px; min-width: 96px; max-width: 96px; overflow: hidden; white-space: nowrap; text-align: left; font-size: 11.5px; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; contain: layout paint; }
+  #edbar { min-width: 0; width: 100%; border-left: 1px solid var(--line2); padding-left: 6px; }
+}
 .durbox input { width: 100%; font-size: 18px; text-align: center; }
 
 .mbtns { flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; } .mbtns .btn { flex: 1 1 0; min-width: 0; padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
@@ -230,10 +236,11 @@ body.manual #dirbar .acts { margin-left: auto; }
 .arname { font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .arsub { font-size: 10px; color: var(--text3); }
 
 /* chuyển cảnh trên điện thoại: lưới 4 cột + thanh thời lượng dưới cùng (kiểu CapCut) */
-#fxdock.tall { height: min(56vh, 470px); }
+#fxdock.tall { height: 292px; }
 .trgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 8px; align-content: start; padding: 2px 0 6px; scrollbar-width: none; }
 .trgrid::-webkit-scrollbar { display: none; }
 .trgrid .fxt .cv { aspect-ratio: 3/4; } .trgrid .fxt canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .trgrid .fxt .lb2 { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trstrip .fxt .cv { aspect-ratio: 3/4; } .trstrip .fxt canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .trdur { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 2px 2px; border-top: 1px solid var(--line); }
 .trdur input { flex: 1; }
 </style>
@@ -4629,18 +4636,69 @@ const EXP = (() => {
     return null;
   }
 
+  // Điện thoại: thử nhiều cấu hình hơn (AAC trước vì mọi ứng dụng đều phát được; Opus chỉ là phương án cuối)
+  async function pickAudioCodecMobile() {
+    const tries = [];
+    for (const rate of [48000, 44100]) for (const br of [160000, 128000, 96000]) tries.push({ codec: 'mp4a.40.2', mux: 'aac', rate, br });
+    for (const br of [160000, 96000]) tries.push({ codec: 'opus', mux: 'opus', rate: 48000, br });
+    for (const o of tries) {
+      const cfg = { codec: o.codec, sampleRate: o.rate, numberOfChannels: 2, bitrate: o.br };
+      if (o.mux === 'aac') cfg.aac = { format: 'aac' };
+      try { const r = await AudioEncoder.isConfigSupported(cfg); if (r && r.supported) return { cfg: r.config || cfg, mux: o.mux, rate: o.rate }; } catch (_) {}
+    }
+    return null;
+  }
+  // Điện thoại: trộn + mã hóa âm thanh TRƯỚC, gom thành danh sách khối; lỗi thì xuất tiếp không tiếng nhưng báo rõ
+  async function encodeAudioMobile(plan, D, origBuffers, onProgress, status) {
+    if (!window.AudioEncoder || !window.AudioData) { status.state = 'none'; status.why = 'Trình duyệt trên máy này chưa hỗ trợ mã hóa âm thanh (WebCodecs).'; return null; }
+    const ac = await pickAudioCodecMobile();
+    if (!ac) { status.state = 'none'; status.why = 'Máy này không có bộ mã hóa AAC hoặc Opus.'; return null; }
+    try {
+      onProgress && onProgress(0, 'Trộn âm thanh…');
+      const SR = ac.rate;
+      const oac = new OfflineAudioContext(2, Math.ceil(D * SR), SR);
+      PLAY.scheduleAudio(oac, oac.destination, 0, 0, { origBuffers });
+      const ab = await oac.startRendering();
+      // kiểm tra có tiếng thật không (tránh xuất file im lặng mà không biết)
+      let peak = 0; { const c0 = ab.getChannelData(0); const stp = Math.max(1, Math.floor(c0.length / 20000)); for (let i = 0; i < c0.length; i += stp) { const v = Math.abs(c0[i]); if (v > peak) peak = v; } }
+      let aerr = null; const chunks = [];
+      const aenc = new AudioEncoder({ output: (c, m) => chunks.push([c, m]), error: (e) => { aerr = e; } });
+      aenc.configure(ac.cfg);
+      const L = ab.getChannelData(0), R = ab.getChannelData(1); const step = 1024;
+      for (let i = 0; i < ab.length; i += step) {
+        if (aerr) throw aerr;
+        const len = Math.min(step, ab.length - i); const data = new Float32Array(len * 2); data.set(L.subarray(i, i + len), 0); data.set(R.subarray(i, i + len), len);
+        const a = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data });
+        aenc.encode(a); a.close();
+        while (aenc.encodeQueueSize > 40) await sleep(2);
+      }
+      await aenc.flush(); aenc.close();
+      if (aerr) throw aerr;
+      if (!chunks.length) throw new Error('Bộ mã hóa không trả về dữ liệu âm thanh');
+      status.state = peak < 1e-4 ? 'silent' : 'ok'; status.codec = ac.mux; status.rate = SR;
+      if (status.state === 'silent') status.why = 'Âm thanh trộn ra im lặng (nhạc chưa nạp được hoặc âm lượng bằng 0).';
+      return { ac, chunks };
+    } catch (e) {
+      console.error('audio export', e); status.state = 'error'; status.why = 'Mã hóa âm thanh lỗi: ' + (e && e.message ? e.message : e); return null;
+    }
+  }
+
   // plan, kích thước ra, onProgress(0..1, chữ)
   async function run({ plan, W, H, fps = 30, quality = 'std', origBuffers, onProgress }) {
     if (!window.VideoEncoder || !window.Mp4Muxer) throw new Error('Trình duyệt chưa hỗ trợ xuất video. Hãy dùng Chrome hoặc Edge bản mới.');
     cancel = false;
     const D = plan.music.end - plan.music.start; const n = Math.round(D * fps);
     const bitrate = Math.round(W * H * fps * ({ high: 0.16, std: 0.1, fast: 0.07 }[quality] || 0.1));
-    const vc = await pickVideoCodec(W, H, fps, bitrate); const ac = await pickAudioCodec();
+    const mob = isMobile(); EXP.audio = { state: 'ok' };
+    const vc = await pickVideoCodec(W, H, fps, bitrate);
+    const mobA = mob ? await encodeAudioMobile(plan, D, origBuffers, onProgress, EXP.audio) : null;
+    const ac = mob ? null : await pickAudioCodec();
     const target = new Mp4Muxer.ArrayBufferTarget();
-    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: vc.mux, width: W, height: H, frameRate: fps }, audio: ac ? { codec: ac.mux, numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+    const muxer = new Mp4Muxer.Muxer({ target, video: { codec: vc.mux, width: W, height: H, frameRate: fps }, audio: mobA ? { codec: mobA.ac.mux, numberOfChannels: 2, sampleRate: mobA.ac.rate } : ac ? { codec: ac.mux, numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
     let err = null;
     const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { err = e; } });
     venc.configure(vc.cfg);
+    if (mobA) for (const [c, m] of mobA.chunks) muxer.addAudioChunk(c, m);
     // âm thanh: trộn bằng OfflineAudioContext rồi mã hóa
     if (ac) {
       onProgress && onProgress(0, 'Trộn âm thanh…');
@@ -4981,7 +5039,7 @@ const FX = (() => {
     const k = transTarget(); const cur = st.plan && k != null ? st.plan.slots[k].transitionIn.type : null;
     if (compact) {
       el0.append(el('div', { class: 'fxchips' }, ...TCATS.map(([c, n]) => el('span', { class: c === tcat ? 'sel' : '', onclick: () => { tcat = c; render(); } }, n))));
-      const g = el('div', { class: 'trgrid' }); TRANS.filter((x) => x.cat === tcat).forEach((x) => g.append(transTile(x, cur === x.id, true))); el0.append(g);
+      const g = el('div', { class: 'fxstrip trstrip' }); TRANS.filter((x) => x.cat === tcat).forEach((x) => g.append(transTile(x, cur === x.id, true))); el0.append(g);
       if (el0._durRow) el0.append(el0._durRow);
     } else {
       for (const [c, n] of TCATS) { el0.append(el('div', { class: 'fxcat' }, n)); const g = el('div', { class: 'fxg2' }); TRANS.filter((x) => x.cat === c).forEach((x) => g.append(transTile(x, cur === x.id))); el0.append(g); }
@@ -6135,11 +6193,19 @@ function exportName(H) {
 }
 const isInApp = () => /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|BytedanceWebview|Messenger/i.test(navigator.userAgent);
 // hộp “Xuất xong”: chữ ngắn; iPhone phải tự bấm lưu nên báo rõ “Chưa lưu” cho đến khi người dùng thao tác
-function showDone(blob, fname, where) {
+function showDone(blob, fname, where, aud) {
   const url = URL.createObjectURL(blob); const file = new File([blob], fname, { type: 'video/mp4' });
   const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
   const ios = isIOS(); let acted = !ios;
   const status = el('div', { class: ios ? 'warnbox' : 'okbox' }, ios ? 'Chưa lưu' : '✓ ' + where);
+  // điện thoại: báo rõ tình trạng âm thanh của file vừa xuất
+  let audNote = null;
+  if (aud && aud.state) {
+    const bad = aud.state !== 'ok' || aud.codec === 'opus';
+    const txt = aud.state === 'ok' ? (aud.codec === 'opus' ? 'Âm thanh: Opus. Máy này không có AAC nên một số ứng dụng (Zalo, Facebook, thư viện ảnh) có thể không phát được tiếng.' : 'Âm thanh: AAC ✓')
+      : 'Video KHÔNG có tiếng. ' + (aud.why || '');
+    audNote = el('div', { class: bad ? 'warnbox' : 'okbox', style: 'margin-top:6px' }, txt);
+  }
   const set = (ok, txt) => { status.className = ok ? 'okbox' : 'warnbox'; status.textContent = txt; };
   const toPhotos = () => navigator.share({ files: [file], title: fname }).then(() => { acted = true; set(true, ios ? '✓ Đã gửi · kiểm tra trong Ảnh' : '✓ Đã chia sẻ'); }).catch(() => { if (ios && !acted) set(false, 'Chưa lưu'); });
   const toFiles = () => { const a = document.createElement('a'); a.href = url; a.setAttribute('download', fname); document.body.append(a); a.click(); a.remove(); acted = true; set(true, '✓ Đã lưu vào Tệp'); };
@@ -6149,7 +6215,7 @@ function showDone(blob, fname, where) {
       el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'btn primary', onclick: () => showDone(blob, fname, where) }, 'Quay lại lưu'), el('button', { class: 'btn', onclick: () => modal(null) }, 'Vẫn đóng'))));
   };
   const box = el('div', { class: 'box' });
-  box.append(...[el('h3', {}, 'Xuất xong', el('span', { onclick: close }, '✕')), status,
+  box.append(...[el('h3', {}, 'Xuất xong', el('span', { onclick: close }, '✕')), status, audNote,
     el('video', { src: url, controls: true, playsInline: true, style: 'width:100%;max-height:40vh;border-radius:8px;background:#000;margin-top:6px' }),
     el('div', { class: 'meta', style: 'margin-top:4px' }, `${fname} · ${(blob.size / 1048576).toFixed(1)} MB`),
     el('div', { class: 'row', style: 'margin-top:10px' },
@@ -6195,7 +6261,7 @@ async function doExport(W, H, fps, q) {
     if (dir) { try { const fh = await dir.getFileHandle(fname, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); saved = 'ok'; where = 'Đã lưu vào thư mục ' + dir.name; } catch (e) { saved = ''; } }
     if (!saved && !isIOS()) { const a = document.createElement('a'); a.href = url; a.setAttribute('download', fname); document.body.append(a); a.click(); a.remove(); saved = 'ok'; where = 'Đã lưu vào Tải xuống'; }
     try { await DB.set('lastExport', { blob, name: fname, where, at: Date.now() }); } catch (_) {}
-    showDone(blob, fname, where);
+    showDone(blob, fname, where, isMobile() ? Object.assign({}, EXP.audio) : null);
   } catch (e) { console.error(e); box.innerHTML = ''; box.append(el('h3', {}, 'Không xuất được', el('span', { onclick: () => modal(null) }, '✕')), el('div', { class: 'meta' }, e.message)); }
   finally { EXP_ACTIVE = false; gl.width = ow; gl.height = oh; layout(); PLAY.refresh(); document.removeEventListener('visibilitychange', onVis); try { lock && lock.release(); } catch (_) {} }
 }
