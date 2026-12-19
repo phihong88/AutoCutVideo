@@ -53,6 +53,7 @@ svg.i { display: block; flex: none; }
 .pick { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 150px; max-width: 220px; height: 40px; padding: 2px 28px 3px 10px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 9px; cursor: pointer; overflow: hidden; }
 .pick.dur { min-width: 92px; max-width: 110px; }
 .pick:hover { border-color: #47474d; }
+.pick:has(#selRecipe) select { pointer-events: none; }
 .pick .pl { font-size: 10.5px; color: var(--text3); line-height: 1.15; }
 .pick .pv { font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick::after { content: ''; position: absolute; right: 10px; top: 50%; width: 7px; height: 7px; border-right: 1.8px solid var(--text2); border-bottom: 1.8px solid var(--text2); transform: translateY(-70%) rotate(45deg); }
@@ -595,6 +596,11 @@ const RECIPES = [
   R('gallery', 'Triển lãm', { slideshow: true, desc: 'Ảnh lồng khung trên nền mờ như phòng tranh, trượt mềm giữa các ảnh', style: 'chill', pattern: [4], calm: 2, trans: ['soft-push', 'smooth-left', 'slide-up', 'half-blend'], trProb: 0.95, trDur: 0.8, packs: [['frame-in', 'drift'], ['frame-in', 'kb-in'], ['frame-in', 'kb-out']], order: 'alt', photo: true, lut: 'clean', title: 'slide-up', kw: ['trien lam', 'phong tranh', 'gallery'] }),
   R('memories', 'Kỷ niệm', { slideshow: true, desc: 'Màu phim cũ ấm, hạt phim nhẹ, mờ chồng và lật trang như album', style: 'chill', pattern: [4], calm: 2, trans: ['fade-out-in', 'overlay-fade', 'page', 'half-blend'], trProb: 0.95, trDur: 0.9, packs: [['kb-in'], ['drift-diag'], ['pull-back'], ['kb-out']], photo: true, lut: 'vintage', gfx: ['grain', 'vignette'], title: 'script', kw: ['ky niem', 'hoai niem', 'album'] }),
   R('pastel', 'Nhẹ nhàng', { slideshow: true, desc: 'Tông sáng trong, ảnh trôi chậm, hòa tan trong trẻo giữa các ảnh', style: 'chill', pattern: [4], calm: 2, trans: ['clear-in', 'mix', 'dissolve', 'soft-push'], trProb: 0.95, trDur: 0.85, packs: [['breathe'], ['kb-out'], ['drift'], ['kb-in']], photo: true, lut: 'skin-korea', title: 'blur-in', kw: ['nhe nhang', 'trong treo', 'pastel'] }),
+  // ---- trend TikTok: bóng zoom, rò sáng, cắt lát ----
+  R('ghostbeat', 'Bóng zoom TikTok', { hero: true, desc: 'Ảnh nét ở giữa, bóng mờ lớn phía sau phình to rồi tan ở mỗi nhát nhạc (trend TikTok)', pattern: [1, 2], calm: 2, trans: ['flash', 'zoom-blur', 'cut'], trProb: 0.25, trDur: 0.2, packs: [['hit-ghost'], ['hit-ghost', 'hit-glow'], ['hit-ghost', 'hit-flash']], peak: ['hit-leak'], photo: true, lut: 'skin-korea', title: 'kinetic', kw: ['bong mo', 'bong zoom', 'ghost', 'echo', 'bong ma', 'tan bong', 'bong sau', 'phong bong'] }),
+  R('ghostring', 'Bóng vòng', { hero: true, desc: 'Nhiều lớp bóng nhiều màu lan ra như sóng, xoay nhẹ theo từng nhát', pattern: [1, 2], calm: 2, trans: ['zoom-blur', 'flash-zoom', 'rgb-split'], trProb: 0.3, trDur: 0.2, packs: [['hit-ghost2'], ['hit-ghost2', 'hit-glow'], ['hit-ghost', 'hit-leak']], peak: ['hit-flash'], photo: true, lut: 'cool', title: 'neon', kw: ['bong vong', 'bong nhieu lop', 'song lan', 'vong bong', 'bong mau'] }),
+  R('leakbeat', 'Rò sáng', { desc: 'Vệt sáng cam hồng quét từ mép khung vào mỗi nhát, nảy zoom nhẹ', pattern: [1, 2], calm: 2, trans: ['light-leak', 'flash', 'light'], trProb: 0.5, trDur: 0.3, packs: [['hit-leak', 'hit-zoom'], ['hit-leak', 'hit-glow'], ['hit-leak', 'heartbeat']], lut: 'warm', title: 'script', kw: ['ro sang', 'vet sang', 'leak', 'anh sang quet', 'chay sang'] }),
+  R('sliceglitch', 'Cắt lát glitch', { desc: 'Dải ảnh trượt lệch ngang kiểu glitch ở mỗi nhát, tách màu, lật gương xen kẽ', pattern: [1, 1, 2], trans: ['glitch', 'rgb-split', 'cut'], trProb: 0.4, trDur: 0.18, packs: [['hit-slice', 'hit-rgb'], ['hit-flip', 'hit-zoom'], ['hit-slice', 'hit-zoom']], peak: ['hit-flash', 'hit-negate'], lut: 'cool', gfx: ['vhs'], title: 'glitch', kw: ['cat lat', 'lech ngang', 'lat guong', 'lech lat', 'glitch lat'] }),
   R('slicebeat', 'Ghép mảnh', { desc: 'Mỗi nhát nhạc hiện thêm một mảnh ảnh (dải dọc, dải ngang, 9 ô) đến khi ghép đủ, nền mờ tối', pattern: [4], calm: 1, trans: ['cut', 'flash'], trProb: 0.2, trDur: 0.15, packs: [['slice-v'], ['slice-h'], ['slice-9'], ['slice-alt', 'hit-zoom']], order: 'alt', photo: true, lut: 'cinema', title: 'kinetic', kw: ['ghep manh', 'cat 9 anh', 'cat manh', 'slice'] }),
 ];
 const BY = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
@@ -627,9 +633,26 @@ function fromText(foldedText) {
   return null;
 }
 
+// Mọi công thức được nhắc trong ý tưởng, theo thứ tự xuất hiện (tối đa 3) -> kết hợp nhiều phong cách trong một video
+function fromTextAll(foldedText) {
+  const found = [];
+  for (const r of RECIPES) { let best = -1; for (const k of r.kw) { const m = new RegExp('(^|[^a-z])' + k.replace(/ /g, '\\s+') + '([^a-z]|$)').exec(foldedText); if (m && (best < 0 || m.index < best)) best = m.index; } if (best >= 0) found.push([best, r.id]); }
+  return found.sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, 3);
+}
+// "mở đầu chill, cao trào giật, kết nhẹ nhàng": gán công thức cho đoạn mở đầu / cao trào / kết theo cụm từ
+function hintsFromText(foldedText) {
+  const out = {}; const parts = foldedText.split(/[,;.]|\svoi\s|\sroi\s|\ssau do\s|\sva\s|\sxen\s/);
+  for (const part of parts) {
+    const ids = fromTextAll(part); if (!ids.length) continue;
+    if (/(mo dau|intro|doan dau|luc dau|bat dau)/.test(part)) out.intro = out.intro || ids[0];
+    if (/(cao trao|drop|dien khuc|doan giua|chorus|dap manh)/.test(part)) out.peak = out.peak || ids[0];
+    if (/(\bket\b|ket thuc|doan cuoi|outro|cuoi video|luc cuoi)/.test(part)) out.outro = out.outro || ids[0];
+  }
+  return out;
+}
 function list() { return RECIPES.map((r) => ({ id: r.id, vi: r.vi, desc: r.desc, style: r.style, photo: r.photo, slideshow: !!r.slideshow })); }
 
-module.exports = { RECIPES, BY, pick, fromText, list, partners };
+module.exports = { RECIPES, BY, pick, fromText, fromTextAll, hintsFromText, list, partners };
 
 });
 
@@ -780,7 +803,7 @@ const GENRE_KW = [
 function parsePrompt(text) {
   const raw = String(text || '');
   const t = fold(raw);
-  const intent = { text: raw.trim(), genre: null, mood: null, pace: null, boost: {}, avoid: [], trend: false, velocity: false, faceZoom: false, duration: null, title: null, endText: null, notes: [] };
+  const intent = { text: raw.trim(), genre: null, mood: null, pace: null, boost: {}, avoid: [], recipes: [], recipeAt: {}, trend: false, velocity: false, faceZoom: false, duration: null, title: null, endText: null, notes: [] };
   if (!t.trim()) return intent;
   let gBest = 0;
   for (const [g, kws] of GENRE_KW) { const sc = kws.filter((k) => has(t, [k])).reduce((a, k) => a + k.length, 0); if (sc > gBest) { gBest = sc; intent.genre = g; } }
@@ -815,7 +838,7 @@ function parsePrompt(text) {
     if (has(negText, [k])) { if (!intent.avoid.includes(l.id)) intent.avoid.push(l.id); }
     else intent.boost[l.id] = Math.max(intent.boost[l.id] || 0, k.length > 4 ? 1 : 0.6);
   }
-  intent.recipe = require('./recipes').fromText(t);
+  { const RC = require('./recipes'); intent.recipes = RC.fromTextAll(t); intent.recipe = intent.recipes[0] || null; intent.recipeAt = RC.hintsFromText(t); }
   // nhấn mạnh mở đầu / kết
   const mo = t.match(/mo dau (bang|la|voi)\s+([a-z ]{2,30})/), ke = t.match(/ket (thuc )?(bang|la|voi)\s+([a-z ]{2,30})/);
   intent.hookWant = mo ? LABELS.filter((l) => l.kw.some((k) => mo[2].includes(k))).map((l) => l.id) : [];
@@ -1130,6 +1153,7 @@ function assignClips(slots, shots, music, theme, opts, rand, dir) {
   if (good.length >= Math.min(4, pool.length)) pool = good;
   if (!pool.length) throw new Error('Không có clip dùng được. Hãy thêm video hoặc ảnh.');
   const used = new Map(); // shotId -> danh sách [from,to]
+  const mixedKinds = pool.some((x) => x.isImage) && pool.some((x) => !x.isImage);
   const W = theme.w;
   const assigned = new Array(slots.length).fill(null);
 
@@ -1182,6 +1206,9 @@ function assignClips(slots, shots, music, theme, opts, rand, dir) {
     if (prevShot) {
       if (prevShot.file === shot.file) sc -= 0.25;
       if (histDist(prevShot.hist, shot.hist) < 0.08) sc -= 0.15;
+      // đa dạng bố cục: không đặt hai cảnh có chủ thể cùng một vị trí liền nhau; xen ảnh / video khi chất liệu có cả hai
+      if (shot.face && prevShot.face && Math.abs((shot.subjectX || 0.5) - (prevShot.subjectX || 0.5)) < 0.08) sc -= 0.1;
+      if (mixedKinds && prevShot.isImage === shot.isImage) sc -= 0.07;
     }
     if ((theme.chrono || (dir && dir.timeOrder >= 0.5)) && opts.chrono !== false && lastCapture && slot.role === 'body') sc += shot.capture >= lastCapture ? 0.15 + (dir ? 0.2 * dir.timeOrder : 0) : -0.1 - (dir ? 0.2 * dir.timeOrder : 0);
     sc += (rand() - 0.5) * 0.16;
@@ -1339,8 +1366,9 @@ function applyRecipe(slots, music, recipe0, rand, opts, recipeFor) {
 const BEAT_PACKS = [
   ['hit-zoom'], ['hit-zoomout'], ['hit-shake', 'hit-zoom'], ['hit-flash', 'hit-zoom'], ['hit-rgb', 'hit-shake'],
   ['hit-blur', 'hit-zoomout'], ['hit-rotate', 'hit-zoom'], ['hit-bw', 'hit-zoom'], ['hit-rgb', 'hit-zoomout'], ['hit-shake', 'hit-flash'],
+  ['hit-ghost', 'hit-glow'], ['hit-ghost2'], ['hit-leak', 'hit-zoom'], ['hit-slice', 'hit-rgb'], ['hit-flip', 'hit-zoom'],
 ];
-const PEAK_EXTRA = ['hit-flash', 'hit-rgb', 'hit-shake', 'hit-blur', 'hit-negate'];
+const PEAK_EXTRA = ['hit-flash', 'hit-rgb', 'hit-shake', 'hit-blur', 'hit-negate', 'hit-leak', 'hit-slice'];
 function planTrendFx(slots, music, platform, pools, rand, dir) {
   let prev = -1;
   slots.forEach((s, k) => {
@@ -1366,10 +1394,10 @@ function planTrendFx(slots, music, platform, pools, rand, dir) {
 // Nguyên tắc: đoạn êm thì chỉ chuyển động nhẹ; cao trào mới dồn hiệu ứng nhát nhạc; chuyển cảnh đặt ở chỗ đổi đoạn nhạc / đầu câu,
 // không cho chuyển cảnh và hiệu ứng mạnh đè cùng một điểm cắt; mặt người không dùng hiệu ứng làm méo; luôn có đoạn "nghỉ" giữa các đoạn dồn dập.
 const FX_GENTLE = new Set(['kb-in', 'kb-out', 'drift', 'breathe', 'sway', 'drift-diag', 'pull-back', 'pan-film', 'orbit', 'glow', 'grain', 'frame-in', 'vignette', 'bw', 'slowmo', 'fast', 'sharpen', 'blur-bg', 'flicker', 'ramp', 'cs-warmcool', 'freeze-zoom']);
-const FX_LIGHT = new Set(['hit-zoom', 'hit-zoomout', 'hit-glow', 'heartbeat', 'hit-blink', 'pulse', 'zoom-bounce', 'punch']);
-const FX_SIGN = new Set(['grid3', 'mirror2', 'tile-wall', 'card-hop', 'slice-v', 'slice-h', 'slice-9', 'slice-alt', 'stack2', 'zoom3d', 'kaleido', 'liquify', 'swirl-in']);
+const FX_LIGHT = new Set(['hit-zoom', 'hit-zoomout', 'hit-glow', 'heartbeat', 'hit-blink', 'pulse', 'zoom-bounce', 'punch', 'hit-leak']);
+const FX_SIGN = new Set(['grid3', 'mirror2', 'tile-wall', 'card-hop', 'slice-v', 'slice-h', 'slice-9', 'slice-alt', 'stack2', 'zoom3d', 'kaleido', 'liquify', 'swirl-in', 'hit-ghost', 'hit-ghost2']);
 const FX_WARP = new Set(['liquify', 'swirl-in', 'kaleido', 'rgb-heavy', 'hit-negate', 'mirror2', 'grid3', 'tile-wall']); // làm méo / nhân bản mặt
-const FX_CUTHIT = new Set(['hit-flash', 'hit-negate', 'hit-rgb', 'strobe', 'cut-spin', 'hit-shake', 'beat-flash', 'duo-flash', 'light-blocks', 'hit-bw', 'hit-blur', 'hit-rotate', 'glitch', 'jitter', 'shake']);
+const FX_CUTHIT = new Set(['hit-slice', 'hit-flip', 'hit-flash', 'hit-negate', 'hit-rgb', 'strobe', 'cut-spin', 'hit-shake', 'beat-flash', 'duo-flash', 'light-blocks', 'hit-bw', 'hit-blur', 'hit-rotate', 'glitch', 'jitter', 'shake']);
 const TR_SOFT = ['blur-dissolve', 'dissolve', 'overlay-fade', 'soft-push', 'smoke', 'half-blend', 'light-leak', 'clear-in', 'mix'];
 const TR_QUICK = new Set(['flash', 'flash-zoom', 'zoom-blur', 'whip-blur-left', 'whip-blur-right', 'whip-blur-up', 'rgb-split', 'glitch', 'light']);
 const fxClass = (f) => FX_GENTLE.has(f) ? 0 : FX_LIGHT.has(f) ? 1 : FX_SIGN.has(f) ? 3 : 2;
@@ -1410,6 +1438,7 @@ function harmonize(slots, music, opts, rand, recipeFor, shotsById, pools) {
       // nghỉ nhịp: sau 3 đoạn dồn dập liên tiếp thì một đoạn chỉ giữ nhún nhẹ
       if (heavyRun >= 3 && !s.sectionStart) { out = gentle.concat(light.slice(0, 1)); }
     }
+    if (rec && rec.hero) sign.forEach((f) => out.push(f)); // công thức lấy hiệu ứng bố cục làm điểm nhấn: giữ ở mọi đoạn nhạc
     if (keepFreeze) { out.push('hit-flash', 'freeze-zoom'); }
     out = [...new Set(out)];
     // ảnh tĩnh không được đứng im: thêm chuyển động nhẹ nếu trống
@@ -1434,7 +1463,7 @@ function harmonize(slots, music, opts, rand, recipeFor, shotsById, pools) {
     const cur = s.transitionIn && s.transitionIn.type !== 'cut' ? s.transitionIn.type : null;
     const recipe = recipeFor ? recipeFor(s) : null;
     const pool = recipe && recipe.trans && recipe.trans.length ? recipe.trans.filter((t) => t !== 'cut') : [];
-    const sign = s.effects.some((f) => fxClass(f) === 3 && f !== 'zoom3d' && f !== 'stack2'); // hiệu ứng ghép mảnh tự là màn chuyển
+    const sign = s.effects.some((f) => fxClass(f) === 3 && f !== 'zoom3d' && f !== 'stack2' && f !== 'hit-ghost' && f !== 'hit-ghost2'); // hiệu ứng ghép mảnh tự là màn chuyển
     let want = false; const show = isShow(s);
     if (show && !sign) want = since >= 1 || s.sectionStart || s.dur > 2.6;
     else if (sign) want = false;
@@ -1507,11 +1536,31 @@ function build(music, shots, opts = {}) {
   // công thức dựng: theo lựa chọn / ý tưởng, hoặc AI tự chọn theo phong cách, tránh mẫu vừa dùng
   const photoRatio = shots.length ? shots.filter((x) => x.isImage).length / shots.length : 0;
   const rr = D.rng((opts.seed || 1) * 97 + 13); for (let q = 0; q < 6; q++) rr();
-  const recipe = opts.recipe === 'none' ? null : REC.pick({ id: (opts.recipe && opts.recipe !== 'auto' ? opts.recipe : null) || dir.intent.recipe || (dir.prefer && dir.prefer.length ? (() => { const fr = dir.prefer.filter((x) => !(opts.avoidRecipes || []).includes(x)); const l = fr.length ? fr : dir.prefer; return l[Math.floor(rr() * l.length) % l.length]; })() : null), style: fxStyle === 'auto' ? (dir.trend ? 'energetic' : null) : fxStyle, photoRatio, avoid: opts.avoidRecipes || [], rand: rr });
-  if (recipe) fxStyle = recipe.style;
+  // kết hợp 2–3 phong cách: ô chọn nhiều phong cách → hoặc nhiều phong cách được nhắc trong ý tưởng
+  const chosen = [...new Set(((Array.isArray(opts.recipes) && opts.recipes.length ? opts.recipes : (opts.recipe && opts.recipe !== 'auto' ? [opts.recipe] : [])).concat(dir.intent.recipes || [])).filter((id) => REC.BY[id]))].slice(0, 3);
+  const recipe = opts.recipe === 'none' ? null : REC.pick({ id: chosen[0] || (dir.prefer && dir.prefer.length ? (() => { const fr = dir.prefer.filter((x) => !(opts.avoidRecipes || []).includes(x)); const l = fr.length ? fr : dir.prefer; return l[Math.floor(rr() * l.length) % l.length]; })() : null), style: fxStyle === 'auto' ? (dir.trend ? 'energetic' : null) : fxStyle, photoRatio, avoid: opts.avoidRecipes || [], rand: rr });
+  if (recipe) fxStyle = chosen.length >= 2 ? (chosen.some((id) => REC.BY[id].style !== 'chill') ? 'energetic' : 'chill') : recipe.style;
   // pha trộn công thức theo từng đoạn nhạc (mặc định bật)
   let mix = null, recipeFor = null, secRecipe = null;
-  if (recipe && opts.mixRecipes !== false) {
+  if (recipe && chosen.length >= 2) {
+    // nhiều phong cách: êm → mẫu chill, cao trào → mẫu sôi động; trong cùng một đoạn nhạc dài thì luân phiên theo từng 4 ô nhịp
+    const RL = chosen.map((id) => REC.BY[id]); const en = RL.filter((r) => r.style !== 'chill'), ca = RL.filter((r) => r.style === 'chill');
+    const secs = music.sections.filter((q) => q.end > (opts.window ? opts.window.start : 0) - 1);
+    const blk = Math.max(1.5, (music.beatPeriod || 0.5) * 16); const hint = dir.intent.recipeAt || {};
+    const pickFor = (sec, sub) => {
+      const si = Math.max(0, secs.indexOf(sec)); const peak = ['drop', 'chorus', 'build'].includes(sec.label);
+      let h = null; if (si === 0 && hint.intro) h = hint.intro; else if (si === secs.length - 1 && hint.outro && secs.length > 1) h = hint.outro; else if (peak && hint.peak) h = hint.peak;
+      if (h && REC.BY[h]) return REC.BY[h];
+      const cand = peak ? (en.length ? en : RL) : (ca.length ? ca : RL);
+      return cand[(si + sub) % cand.length];
+    };
+    recipeFor = (x) => {
+      if (x && x.start != null && x.label) return pickFor(x, 0);
+      const tt = x && x.t0 != null ? x.t0 + 0.01 : 0; const sec = secs.find((q) => tt >= q.start && tt < q.end) || secs[0] || music.sections[0];
+      return pickFor(sec, Math.floor(Math.max(0, tt - sec.start) / blk));
+    };
+    mix = { calm: ca[0] || recipe, peak: en[0] || recipe, alt: RL[1] };
+  } else if (recipe && opts.mixRecipes !== false) {
     mix = REC.partners(recipe, { avoid: opts.avoidRecipes || [], rand: rr });
     // công thức do người dựng chọn (ô chọn hoặc ý tưởng) là chủ đạo; chỉ xen thêm một mẫu cùng chất ở điệp khúc lặp lại
     if ((opts.recipe && opts.recipe !== 'auto') || dir.intent.recipe) mix = { calm: recipe, peak: recipe, alt: mix.alt && mix.alt.style === recipe.style ? mix.alt : (mix.peak.style === recipe.style ? mix.peak : recipe) };
@@ -1760,6 +1809,11 @@ const EFFECTS = {
   'cut-spin': '⚡ Xoay bật khi chuyển ảnh',
   'heartbeat': '⚡ Nhịp tim (nảy đôi mỗi phách)',
   'hit-glow': '⚡ Phát sáng nháy nhẹ theo nhát',
+  'hit-ghost': '⚡ Bóng zoom tan theo nhát (trend TikTok)',
+  'hit-ghost2': '⚡ Bóng vòng nhiều lớp theo nhát',
+  'hit-leak': '⚡ Rò sáng quét theo nhát',
+  'hit-slice': '⚡ Cắt lát lệch theo nhát',
+  'hit-flip': '⚡ Lật gương theo nhát',
   'chroma': '⚡ Viền màu lăng kính',
   'swing': '☁ Lắc lư theo phách',
   'orbit': '☁ Xoay trôi chậm',
@@ -3249,7 +3303,7 @@ const AN = (() => {
       const arm = () => { clearTimeout(stall); stall = setTimeout(finish, 6000); };
       const take = (t) => {
         const gi = Math.round(t * AFPS); if (!grid[gi]) grid[gi] = toRGB(grab(v, AW, AH, cv));
-        if (t - lastClip >= 1.4) { lastClip = t; clipS.push({ t, rgba: grab(v, SZ, SZ, cc, v.videoWidth, v.videoHeight, true).slice() }); if (faceS.length < 24) { const fc = document.createElement('canvas'); fc.width = v.videoWidth > v.videoHeight ? 640 : 360; fc.height = Math.round(fc.width * v.videoHeight / Math.max(1, v.videoWidth)); fc.getContext('2d').drawImage(v, 0, 0, fc.width, fc.height); faceS.push({ t, c: fc }); } }
+        if (t - lastClip >= Math.max(1.4, (v.duration || 0) / 18)) { lastClip = t; clipS.push({ t, rgba: grab(v, SZ, SZ, cc, v.videoWidth, v.videoHeight, true).slice() }); if (faceS.length < 10) { const fc = document.createElement('canvas'); fc.width = v.videoWidth > v.videoHeight ? 640 : 360; fc.height = Math.round(fc.width * v.videoHeight / Math.max(1, v.videoWidth)); fc.getContext('2d').drawImage(v, 0, 0, fc.width, fc.height); faceS.push({ t, c: fc }); } }
         if (t - lastThumb >= 1) { lastThumb = t; thumbs.push({ t, url: thumbOf(v, v.videoWidth, v.videoHeight) }); }
         if (onProgress && v.duration) onProgress(Math.min(1, t / v.duration));
       };
@@ -3262,8 +3316,13 @@ const AN = (() => {
           for (let t = 1 / AFPS; t < d; t += 1 / AFPS) { await new Promise((r) => { v.onseeked = r; v.currentTime = t; }); take(t); }
           return finish();
         }
-        v.playbackRate = d > 40 ? 6 : d > 12 ? 4 : 2;
-        const cb = (now, md) => { if (done) return; take(md.mediaTime); arm(); v.requestVideoFrameCallback(cb); };
+        // tự chỉnh tốc độ phát: mỗi lần lấy khung tiến ≈ 0.15 giây video (≈ 6 khung/giây, đủ hiểu nội dung) → chạy nhanh nhất có thể mà không bỏ sót
+        let rate = d > 40 ? 6 : 4, lastMT = -1, nCb = 0; v.playbackRate = rate;
+        const cb = (now, md) => {
+          if (done) return; take(md.mediaTime); arm();
+          if (lastMT >= 0 && ++nCb % 5 === 0) { const stp = md.mediaTime - lastMT; if (stp < 0.11 && rate < 12) rate = Math.min(12, rate * 1.3); else if (stp > 0.19 && rate > 1) rate = Math.max(1, rate * 0.75); try { v.playbackRate = rate; } catch (_) {} }
+          lastMT = md.mediaTime; v.requestVideoFrameCallback(cb);
+        };
         v.requestVideoFrameCallback(cb); v.onended = finish; arm();
         try { await v.play(); } catch (e) { v.muted = true; try { await v.play(); } catch (e2) { reject(e2); } }
       };
@@ -3289,7 +3348,7 @@ const AN = (() => {
   }
   async function analyzeClip(item, opts = {}) {
     const isImage = item.kind === 'image';
-    let grid, clipS, thumbs, dur, w, h;
+    let grid, clipS, thumbs, dur, w, h; let audioP = null;
     if (isImage) {
       let bmp;
       try { bmp = await createImageBitmap(item.file); }
@@ -3299,6 +3358,7 @@ const AN = (() => {
       thumbs = [{ t: 0, url: thumbOf(bmp, bmp.width, bmp.height) }]; dur = 0; w = bmp.width; h = bmp.height; item.bitmap = bmp;
       try { var faceImg = faceSummary(await detectFaces(bmp, bmp.width, bmp.height)); } catch (e) { console.warn('face', e); }
     } else {
+      audioP = audioOf(item.file); // giải mã âm thanh song song với lúc lấy khung hình
       const r = await sampleVideo(item.url, opts.onProgress); ({ grid, clipS, thumbs, dur, w, h } = r); var faceS = r.faceS || [];
     }
     // lấp các ô lưới còn trống bằng khung gần nhất
@@ -3337,7 +3397,7 @@ const AN = (() => {
     if (!shots.length && frames.length) shots.push(Object.assign({}, { id: item.id + '_0', file: item.id, index: 0, start: 0, end: dur, isImage, width: w, height: h, capture, thumb: thumbs[0] && thumbs[0].url, tech: 0.5, aesthetic: 0.5, motion: 0.2, shake: 0, wide: 0.5, pan: { dx: 0, dy: 0 }, subjectX: 0.5, subjectY: 0.5, hist: new Array(48).fill(0), series: [0.5], motionSeries: [0], faces: [] }));
     // âm thanh gốc: chỗ sôi động
     if (!isImage) {
-      const x = await audioOf(item.file);
+      const x = audioP ? await audioP : await audioOf(item.file);
       if (x && x.length > 1600) {
         let peak = 0; for (let i = 0; i < x.length; i += 50) peak = Math.max(peak, Math.abs(x[i]));
         if (peak > 0.01) {
@@ -3395,6 +3455,7 @@ uniform vec4 aP5, bP5; // cuộn dải ô, màn trập, mờ lao tâm, (dự tr�
 uniform vec4 aP9, bP9; // ghép mảnh: kiểu (1 dọc, 2 ngang, 3 lưới 9), số mảnh, tiến độ hiện, độ đậm khe
 uniform vec4 aP7, bP7; // thẻ ảnh bay (x, y, cỡ), xoắn
 uniform vec4 aP8, bP8; // khối sáng (hạt+độ mờ), bảng duotone, mức duotone, số ô lưới
+uniform vec4 aP10, bP10; // bóng zoom (tiến độ nhát), rò sáng (tiến độ, dấu = phía), cắt lát lệch (mức)
 uniform vec4 aP6, bP6; // xoay sắc (rad), vị trí loang màu (-1 tắt), lut loang, kính mờ (vị trí*10 + độ mạnh)
 uniform int uT; uniform float uQ; uniform float uOv; // kiểu chuyển cảnh, tiến độ 0→1, vệt sáng
 uniform vec4 uG; // vignette, grain, vhs, letterbox(tỉ lệ)
@@ -3433,11 +3494,13 @@ vec3 samp(sampler2D t, vec2 s, float lod, float rgb, vec2 dir){
   if (dir.x + dir.y > 0.0) { vec3 a = vec3(0.0); for (int i=-4;i<=4;i++){ a += textureLod(t, s + vec2(dir.x, dir.y)*float(i)*0.012, lod).rgb; } return a/9.0; }
   return textureLod(t, s, lod).rgb;
 }
-vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec4 P5, vec4 P6, vec4 P7, vec4 P8, vec4 P9, vec2 p){
+vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, vec4 P3, vec4 P4, vec4 P5, vec4 P6, vec4 P7, vec4 P8, vec4 P9, vec4 P10, vec2 p){
   if (P2.w < 0.5) return vec3(0.0);
   float lay = P2.y; vec3 c; float asp = uRes.x/uRes.y; vec2 p0 = p;
   // xoắn (swirl) đầu đoạn
   if (P7.w != 0.0) { vec2 d = p - 0.5; d.x *= asp; float r = length(d); float a = P7.w*pow(max(0.0, 1.0 - r*1.5), 2.0); float cs = cos(a), sn = sin(a); d = vec2(cs*d.x - sn*d.y, sn*d.x + cs*d.y); d.x /= asp; p = d + 0.5; }
+  // cắt lát lệch: các dải ngang trượt ngang ngẫu nhiên ở mỗi nhát (glitch TikTok)
+  if (P10.z > 0.0) { float fr = floor(uTime*30.0); float bd = floor(p.y*24.0); float on = step(0.5, hash(vec2(bd + 7.0, fr))); p.x = clamp(p.x + (hash(vec2(bd, fr)) - 0.5)*0.26*P10.z*on, 0.002, 0.998); }
   // lưới nhân bản (ô gạch lệch hàng, khe tối)
   float tedge = 1.0;
   if (P8.w > 1.02) { vec2 g = (p - 0.5)*P8.w + 0.5; float row = floor(g.y); g.x += mod(row, 2.0)*0.5; vec2 f = fract(g); tedge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y))*P8.w; p = f; }
@@ -3451,6 +3514,26 @@ vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, ve
     if (q.x >= 0.0 && q.y >= 0.0 && q.x <= 1.0 && q.y <= 1.0) { vec2 s = xf(M0,M1,q); c = samp(t, s, P2.x, P1.y, P4.xy);
       float rim = smoothstep(0.03, 0.0, ed); vec3 rc = mix(vec3(1.0,0.25,0.35), vec3(0.3,0.45,1.0), clamp(q.x*0.6 + q.y*0.6 - 0.1, 0.0, 1.0)); c = mix(c, mix(rc, vec3(1.0), 0.35), rim*0.85); }
     else { float dd = max(max(-q.x, q.x - 1.0), max(-q.y, q.y - 1.0)); vec3 rc = mix(vec3(1.0,0.3,0.4), vec3(0.35,0.5,1.0), clamp(q.x*0.6 + q.y*0.6 - 0.1, 0.0, 1.0)); c = bg*(1.0 - 0.25*exp(-dd*30.0)) + rc*0.55*exp(-dd*45.0); }
+  } else if (lay > 4.5) { // bóng zoom kiểu TikTok: ảnh nét thu nhỏ giữa khung, bóng lớn mờ phía sau phình ra rồi tan theo nhát nhạc
+    bool rings = lay > 5.5; float gp = P10.x; bool on = gp > 0.0; float g = clamp(gp - 0.001, 0.0, 1.0);
+    float F = (rings ? 0.78 : 0.8) + (on ? 0.045*pow(1.0 - g, 3.0) : 0.0);
+    vec2 d = p - 0.5; vec2 sb0 = xf(N0,N1,p); c = textureLod(t, clamp(sb0,0.0,1.0), 6.0).rgb*0.45;
+    if (!rings) { vec2 qs = d/(F*1.3) + 0.5; vec3 shw = textureLod(t, clamp(xf(M0,M1,qs),0.0,1.0), 3.0).rgb; float ins = step(0.0,qs.x)*step(qs.x,1.0)*step(0.0,qs.y)*step(qs.y,1.0); c = mix(c, shw*0.75, 0.55*ins); }
+    for (int i = 0; i < 3; i++) {
+      if (!on || (!rings && i > 0)) break;
+      float gi = g - float(i)*0.2; if (gi < 0.0 || gi >= 1.0) continue;
+      float eg = 1.0 - pow(1.0 - gi, 3.0); float sc = F*(1.0 + (rings ? 0.75 : 0.62)*eg);
+      vec2 dd = d; if (rings) { dd.x *= asp; float a = (mod(float(i), 2.0) < 0.5 ? 1.0 : -1.0)*0.07*eg; float cs = cos(a), sn = sin(a); dd = vec2(cs*dd.x - sn*dd.y, sn*dd.x + cs*dd.y); dd.x /= asp; }
+      vec2 qg = dd/sc + 0.5; float ins = step(0.0,qg.x)*step(qg.x,1.0)*step(0.0,qg.y)*step(qg.y,1.0);
+      vec3 gc = textureLod(t, clamp(xf(M0,M1,qg),0.0,1.0), 1.2 + 3.0*gi).rgb;
+      if (rings) { vec3 tint = i == 0 ? vec3(1.0,0.45,0.6) : i == 1 ? vec3(0.4,0.7,1.0) : vec3(0.9,1.0,0.7); gc = mix(gc, gc*tint*1.5, 0.55); }
+      float al = pow(1.0 - gi, 1.5)*(rings ? 0.55 : 0.8);
+      c = mix(c, 1.0 - (1.0 - c)*(1.0 - gc*1.2), al*ins);
+    }
+    vec2 qf = d/F + 0.5; vec2 sf = xf(M0,M1,qf);
+    float edge = min(min(qf.x, 1.0 - qf.x), min(qf.y, 1.0 - qf.y));
+    if (edge > 0.0) { vec3 fg = samp(t, sf, P2.x, P1.y, P4.xy); c = mix(vec3(0.95), fg, smoothstep(0.0, 0.006, edge)); }
+    else c *= 1.0 - 0.3*exp(edge*40.0);
   } else if (lay > 2.5 && lay < 3.5) { // lồng khung trắng
     vec2 d = abs(p-0.5); float bx = 0.39, by = 0.39; float bw = 0.022, bwy = 0.022*uRes.x/uRes.y;
     if (d.x < bx && d.y < by) { vec2 q = (p-0.5)/0.78+0.5; vec2 s = xf(M0,M1,q); c = samp(t, s, P2.x, P1.y, P4.xy); }
@@ -3486,6 +3569,12 @@ vec3 layer(sampler2D t, vec3 M0, vec3 M1, vec3 N0, vec3 N1, vec4 P1, vec4 P2, ve
   float y = dot(c, vec3(0.2126,0.7152,0.0722)); c = mix(vec3(y), c, 1.0+P3.w);
   c = mix(c, vec3(dot(c, vec3(0.299,0.587,0.114))), P1.z);
   c += P1.x;
+  if (P10.y != 0.0) { // rò sáng quét từ mép khung vào ở mỗi nhát
+    float lk = clamp(abs(P10.y) - 0.001, 0.0, 1.0); float sg = P10.y > 0.0 ? 1.0 : -1.0; float cx = sg > 0.0 ? -0.15 + 0.85*lk : 1.15 - 0.85*lk;
+    vec2 dl = vec2((p.x - cx)*0.9, (p.y - 0.35 - 0.3*sg*0.5)*0.55); float a = exp(-dot(dl, dl)*5.0)*pow(1.0 - lk, 1.2)*smoothstep(0.0, 0.08, lk);
+    vec3 lc = mix(vec3(1.0,0.5,0.18), vec3(1.0,0.2,0.5), clamp(p.y*0.8 + 0.2*lk, 0.0, 1.0));
+    c = 1.0 - (1.0 - c)*(1.0 - lc*a*1.1);
+    c += vec3(1.0,0.85,0.7)*exp(-pow((p.x - cx)*9.0, 2.0))*pow(1.0 - lk, 2.0)*0.18; }
   if (P1.w > 0.5) c = 1.0 - c;
   if (P4.w > 0.0) c += (hash(p*uRes + uTime*61.0)-0.5)*P4.w;
   if (P9.x > 0.5) { // ghép mảnh theo nhịp: mảnh chưa tới là nền mờ tối, mảnh mới hiện từ mờ sang nét
@@ -3535,10 +3624,10 @@ void main(){
   if (uT==49) { float e = q*q*(3.0-2.0*q); pa = (p-0.5)/(1.0 + e*1.4) + 0.5; pb = (p-0.5)/(1.0 + (1.0-e)*0.8) + 0.5; }
   if (uT==50) { float e = q*q*(3.0-2.0*q); pa = p + vec2(e*0.35, 0.0); pb = p - vec2((1.0-e)*0.35, 0.0); }
   if (uT==14) { float n = mix(1.0, 60.0, 1.0-abs(q*2.0-1.0)); vec2 g = uRes/max(1.0, 64.0/n); pa = (floor(p*g)+0.5)/g; pb = pa; }
-  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5,aP6,aP7,aP8,aP9, pa);
+  vec3 A = layer(tA, aM0,aM1,aN0,aN1,aP1,aP2,aP3,aP4,aP5,aP6,aP7,aP8,aP9,aP10, pa);
   if (uT < 0) { o = vec4(A,1.0); }
   else {
-    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4,bP5,bP6,bP7,bP8,bP9, pb);
+    vec3 B = layer(tB, bM0,bM1,bN0,bN1,bP1,bP2,bP3,bP4,bP5,bP6,bP7,bP8,bP9,bP10, pb);
     float m = q;
     if (uT==1) { vec3 k = q<0.5 ? A*(1.0-q*2.0) : B*(q*2.0-1.0); o = vec4(k,1.0); }
     else if (uT==2) { vec3 k = q<0.5 ? mix(A, vec3(1.0), q*2.0) : mix(vec3(1.0), B, q*2.0-1.0); o = vec4(k,1.0); }
@@ -3652,7 +3741,7 @@ void main(){
     }
     const setL = (k, L) => {
       gl.uniform3fv(U[k + 'M0'], L.M0); gl.uniform3fv(U[k + 'M1'], L.M1); gl.uniform3fv(U[k + 'N0'], L.N0); gl.uniform3fv(U[k + 'N1'], L.N1);
-      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4); gl.uniform4fv(U[k + 'P5'], L.P5 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P6'], L.P6 || [0, -1, -1, 0]); gl.uniform4fv(U[k + 'P7'], L.P7 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P8'], L.P8 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P9'], L.P9 || [0, 0, 0, 0]);
+      gl.uniform4fv(U[k + 'P1'], L.P1); gl.uniform4fv(U[k + 'P2'], L.P2); gl.uniform4fv(U[k + 'P3'], L.P3); gl.uniform4fv(U[k + 'P4'], L.P4); gl.uniform4fv(U[k + 'P5'], L.P5 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P6'], L.P6 || [0, -1, -1, 0]); gl.uniform4fv(U[k + 'P7'], L.P7 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P8'], L.P8 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P9'], L.P9 || [0, 0, 0, 0]); gl.uniform4fv(U[k + 'P10'], L.P10 || [0, 0, 0, 0]);
     };
     let lastA = null, lastB = null;
     function draw(fr) {
@@ -3670,7 +3759,7 @@ void main(){
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lastA = lastB = null; });
     return { draw, gl, lost: () => gl.isContextLost(), reset: () => { lastA = lastB = null; } };
   }
-  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0], P5: [0, 0, 0, 0], P6: [0, -1, -1, 0], P7: [0, 0, 0, 0], P8: [0, 0, 0, 0], P9: [0, 0, 0, 0] };
+  const NOL = { M0: [1, 0, 0], M1: [0, 1, 0], N0: [1, 0, 0], N1: [0, 1, 0], P1: [0, 0, 0, 0], P2: [0, 0, 0, 0], P3: [-1, 0, 0, 0], P4: [0, 0, 0, 0], P5: [0, 0, 0, 0], P6: [0, -1, -1, 0], P7: [0, 0, 0, 0], P8: [0, 0, 0, 0], P9: [0, 0, 0, 0], P10: [0, 0, 0, 0] };
 
   // ---------- tính tham số của một lớp tại thời điểm ----------
   const ex = Math.exp;
@@ -3685,6 +3774,7 @@ void main(){
     const hits = (s.hits || []).map((h) => ({ t: h.t + o.hIn, s: h.s })).filter((h) => h.t < L - 0.03).slice(0, 12);
     const decay = (A, k) => hits.reduce((a, h) => a + (t >= h.t ? A * (0.55 + 0.45 * h.s) * pulse(t - h.t, k) : 0), 0);
     const inWin = (d) => hits.some((h) => t >= h.t && t <= h.t + d);
+    const nHit = hits.filter((h) => t >= h.t).length; const flipX = fx.has('hit-flip') && nHit % 2 === 1;
     const Pp = (o.beat || 0.5) / (c.speed || 1); const bt = ((t - o.hIn + Pp * 64) % Pp + Pp) % Pp;
     // TK: nhạc nhanh → hiệu ứng ngắn gọn dứt khoát; nhạc chậm → kéo dài, êm hơn
     const TK = Math.max(0.6, Math.min(1.5, 0.5 / Math.max(0.2, Pp)));
@@ -3772,7 +3862,8 @@ void main(){
       // hiệu ứng: xoay, phóng, rung, lia
       let x2 = xr * cosA - yr * sinA, y2 = xr * sinA + yr * cosA;
       x2 = (x2 - zx) / Z + zx + (fx_ * mx) / Z + shX * W * 0.5; y2 = (y2 - zy) / Z + zy + (fy_ * my) / Z + shY * H * 0.5;
-      const qx = x2 + W / 2 + left, qy = y2 + H / 2 + top;
+      let qx = x2 + W / 2 + left; const qy = y2 + H / 2 + top;
+      if (flipX) qx = iw - qx; // lật gương mỗi nhát lẻ
       return [qx / iw, qy / ih];
     };
     const M = affineFrom(mapOut, W, H);
@@ -3802,7 +3893,7 @@ void main(){
     let glow = fx.has('glow') ? 0.45 : 0;
     if (fx.has('hit-glow')) { const gsum = hits.reduce((a, h) => a + (t >= h.t ? (0.6 + 0.4 * h.s) * pulse(t - h.t, 6) : 0), 0); bright += 0.13 * Math.min(1.5, gsum); glow = Math.max(glow, Math.min(0.75, 0.55 * gsum)); }
     if (fx.has('chroma')) rgb += W / 200;
-    const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : fx.has('kaleido') ? 4 : 0;
+    const layout = fx.has('grid3') ? 1 : fx.has('mirror2') ? 2 : fx.has('frame-in') ? 3 : fx.has('kaleido') ? 4 : fx.has('hit-ghost') ? 5 : fx.has('hit-ghost2') ? 6 : 0;
     // dải ô chạy nối nhau: mỗi nhát nhạc trượt một ô, có gia tốc mượt
     let scroll = 0;
     if (layout === 1 || layout === 2) {
@@ -3865,11 +3956,16 @@ void main(){
       bright += 0.16 * (k < n ? pulse(tt - k * per, 10) : 0);
     }
     if (fx.has('liquify')) { const per = Math.max(1.2, Pp * 4); const ph = ((t - o.hIn) % per + per) % per / per; const pos = -0.25 + ph * 1.6; liq = Math.max(0, Math.round((pos + 0.3) * 100)) + 0.5; }
+    // bóng zoom / rò sáng / cắt lát theo nhát nhạc
+    const p10 = [0, 0, 0, 0];
+    if (lastH && (fx.has('hit-ghost') || fx.has('hit-ghost2'))) { const dur = Math.max(0.3, Math.min(0.65, Pp * 1.1)); const f = (t - lastH.t) / dur; if (f >= 0 && f < 1) p10[0] = 0.001 + f * 0.999; }
+    if (lastH && fx.has('hit-leak')) { const dur = Math.max(0.35, Math.min(0.7, Pp * 1.2)); const f = (t - lastH.t) / dur; if (f >= 0 && f < 1) p10[1] = (kH % 2 ? 1 : -1) * (0.001 + f * 0.999); }
+    if (fx.has('hit-slice')) p10[2] = Math.min(1, hits.reduce((a, h) => a + (t >= h.t ? (0.5 + 0.5 * h.s) * pulse(t - h.t, 16) : 0), 0));
     const g = c.grade || {};
     return {
       M0: M.M0, M1: M.M1, N0: N.M0, N1: N.M1,
       P1: [bright, rgb, bw, neg], P2: [blur, layout, mode === 'blur' ? 1 : mode === 'fit' ? 2 : 0, 1],
-      P3: [li, +g.b || 0, +g.c || 0, (+g.s || 0) + g0s], P4: [bdx, bdy, glow, noise], P5: [scroll, shutter, radial, 0], P6: [hue, swp, lut2, liq], P7: card, P8: p8, P9: p9, fx,
+      P3: [li, +g.b || 0, +g.c || 0, (+g.s || 0) + g0s], P4: [bdx, bdy, glow, noise], P5: [scroll, shutter, radial, 0], P6: [hue, swp, lut2, liq], P7: card, P8: p8, P9: p9, P10: p10, fx,
     };
   }
   return { make, layerParams, TCODE, XCODE, LUT_NAMES };
@@ -4774,6 +4870,12 @@ const FX = (() => {
     P('rungrgb', 'Rung RGB', 'beat', ['hit-shake', 'hit-rgb']),
     P('xoaygiat', 'Xoay giật', 'beat', ['hit-rotate', 'hit-zoom']),
     P('nhiptim', 'Nhịp tim', 'beat', ['heartbeat', 'hit-glow']),
+    P('bongzoom', 'Bóng zoom TikTok', 'beat', ['hit-ghost']),
+    P('bongzoom2', 'Bóng zoom + sáng', 'beat', ['hit-ghost', 'hit-glow']),
+    P('bongvong', 'Bóng vòng 3 lớp', 'beat', ['hit-ghost2', 'hit-glow']),
+    P('roisang', 'Rò sáng quét', 'beat', ['hit-leak', 'hit-zoom']),
+    P('catlat', 'Cắt lát lệch', 'beat', ['hit-slice', 'hit-rgb']),
+    P('latguong', 'Lật gương nhịp', 'beat', ['hit-flip', 'hit-zoom']),
     P('laotocdo', 'Lao tốc độ', 'beat', ['radial-blur', 'hit-zoomout']),
     P('mantrap', 'Màn trập', 'beat', ['shutter', 'hit-zoom']),
     P('choptrang', 'Chớp B&W', 'beat', ['hit-bw', 'hit-zoom']),
@@ -5270,7 +5372,7 @@ function videoSafe(plan) {
 // ---------- ứng dụng ----------
 const st = {
   files: [], media: {}, shots: [], shotById: {}, music: null, musicBuf: null, musicName: '', musicFile: null, musicRange: null,
-  plan: null, sel: null, undo: [], redo: [], seed: 1, prompt: '', genre: 'auto', recipe: 'auto', mixRecipes: true, inspTab: 'fx', mode: (() => { try { return localStorage.getItem('hv.mode') || 'auto'; } catch (_) { return 'auto'; } })(), fxLock: {}, fxAll: null, fxTarget: 'slot', oneImage: null, lutPick: null,
+  plan: null, sel: null, undo: [], redo: [], seed: 1, prompt: '', genre: 'auto', recipe: 'auto', recipes: [], mixRecipes: true, inspTab: 'fx', mode: (() => { try { return localStorage.getItem('hv.mode') || 'auto'; } catch (_) { return 'auto'; } })(), fxLock: {}, fxAll: null, fxTarget: 'slot', oneImage: null, lutPick: null,
   settings: { platform: 'tiktok', duration: 30, fit: 'crop', origAudio: 0, sfx: false, useClip: true },
 };
 const IMG_EXT = /\.(jpe?g|jfif|png|webp|gif|bmp|heic|heif|avif|tiff?|ico)$/i, VID_EXT = /\.(mp4|mov|m4v|webm|mkv|avi|3gp|3g2|ts|mts|m2ts|mpe?g|wmv|flv|ogv)$/i, AUD_EXT = /\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|wma|amr|aiff?|caf|weba|mka)$/i;
@@ -5315,7 +5417,8 @@ function bind() {
   if (window.HVN) HVN.getDir().then((d) => { st.exportDirName = d; }).catch(() => {});
   DB.get('exportDir').then((h) => { if (h && h.name) st.exportDirName = h.name; }).catch(() => {});
   $$('#modeSeg span').forEach((x) => { x.onclick = () => setMode(x.dataset.mode); }); applyModeUi();
-  $('#selRecipe').onchange = (e) => { st.recipe = e.target.value; syncPicks(); if (st.plan) build(false); };
+  $('#selRecipe').onchange = (e) => { st.recipe = e.target.value; st.recipes = e.target.value === 'auto' ? [] : [e.target.value]; syncPicks(); if (st.plan) build(false); };
+  { const lb = $('#selRecipe').closest('.pick'); lb.onclick = (e) => { e.preventDefault(); recipeDialog(); }; }
   $('#selGenre').onchange = (e) => { st.genre = e.target.value; syncPicks(); showIntent(); };
   const pr = $('#prompt'); let ht = null;
   pr.oninput = () => { st.prompt = pr.value; pr.style.height = 'auto'; pr.style.height = Math.min(90, pr.scrollHeight + 2) + 'px'; clearTimeout(ht); ht = setTimeout(showIntent, 300); };
@@ -5394,7 +5497,28 @@ function syncMute() {
   if (b._on !== on || !b.innerHTML) { b.innerHTML = ic(on ? 'mute' : 'volume', 18); b._on = on; } b.classList.toggle('on', on); b.classList.toggle('hide', !st.plan);
   const L = TL.L; b.style.top = (L.vid + L.vidH / 2 - 17) + 'px';
 }
-function syncPicks() { $$('.pick').forEach((p) => { const s = $('select', p); const o = s.options[s.selectedIndex]; $('.pv', p).textContent = o ? o.textContent : ''; }); }
+function syncPicks() {
+  $$('.pick').forEach((p) => { const s = $('select', p); const o = s.options[s.selectedIndex]; $('.pv', p).textContent = o ? o.textContent : ''; });
+  // phong cách: có thể kết hợp 2–3 kiểu trong một video
+  const rp = $('#selRecipe') && $('#selRecipe').closest('.pick');
+  if (rp && st.recipes && st.recipes.length) { const R = REC.list(); $('.pv', rp).textContent = st.recipes.map((id) => (R.find((r) => r.id === id) || {}).vi || id).join(' + '); }
+}
+function recipeDialog() {
+  const R = REC.list(); let sel = (st.recipes && st.recipes.length ? st.recipes : st.recipe && st.recipe !== 'auto' ? [st.recipe] : []).slice();
+  const box = el('div', { class: 'box', style: 'max-width:520px;max-height:84vh;overflow:auto' });
+  const draw = () => {
+    box.innerHTML = '';
+    const chip = (r) => { const i = sel.indexOf(r.id); return el('button', { class: 'btn small' + (i >= 0 ? ' primary' : ''), title: r.desc, style: 'margin:3px', onclick: () => { if (i >= 0) sel.splice(i, 1); else if (sel.length >= 3) { toast('Chọn tối đa 3 phong cách', true); return; } else sel.push(r.id); draw(); } }, (i >= 0 ? (i + 1) + '. ' : '') + r.vi); };
+    const grp = (t, arr) => el('div', { style: 'margin-top:8px' }, el('div', { class: 'lb' }, t), el('div', { style: 'display:flex;flex-wrap:wrap' }, ...arr.map(chip)));
+    box.append(el('h3', {}, 'Phong cách dựng', el('span', { onclick: () => modal(null) }, '✕')),
+      el('div', { class: 'meta' }, sel.length ? 'Đã chọn ' + sel.length + '/3: ' + sel.map((id) => (R.find((r) => r.id === id) || {}).vi).join(' + ') + ' — AI phối các kiểu này theo từng đoạn nhạc (êm → nhẹ nhàng, cao trào → sôi động, luân phiên theo ô nhịp).' : 'Auto: AI tự chọn và phối. Hoặc chọn 1–3 phong cách để kết hợp trong cùng một video.'),
+      grp('Sôi động · giật theo nhạc', R.filter((r) => r.style !== 'chill')), grp('Trình chiếu ảnh', R.filter((r) => r.slideshow)), grp('Nhẹ nhàng', R.filter((r) => r.style === 'chill' && !r.slideshow)),
+      el('div', { class: 'row', style: 'margin-top:12px;gap:8px' },
+        el('button', { class: 'btn primary', onclick: () => { st.recipes = sel.slice(); st.recipe = sel[0] || 'auto'; $('#selRecipe').value = st.recipe; syncPicks(); modal(null); saveSoon(); if (st.plan) build(false); } }, 'Áp dụng'),
+        el('button', { class: 'btn', onclick: () => { sel = []; draw(); } }, 'Auto'), el('button', { class: 'btn', onclick: () => modal(null) }, 'Hủy')));
+  };
+  draw(); modal(box);
+}
 function showGuide() {
   const step = (n, t, d) => el('div', { class: 's' }, el('i', {}, n), el('div', {}, el('b', {}, t), d));
   modal(el('div', { class: 'box guide' }, el('h3', {}, 'Hướng dẫn nhanh', el('span', { onclick: () => modal(null) }, '✕')),
@@ -5534,7 +5658,7 @@ async function ensureAnalyzed(onText) {
   while (st.files.some((id) => ['wait', 'run'].includes(st.media[id].an))) { const n = need.filter((id) => st.media[id].an === 'done' || st.media[id].an === 'error').length; onText(`Phân tích ${n}/${need.length}…`); await sleep(250); }
 }
 async function pump() {
-  while (anRunning < 2 && anQueue.length) {
+  while (anRunning < ((navigator.hardwareConcurrency || 4) >= 8 && !isMobile() ? 3 : 2) && anQueue.length) {
     const id = anQueue.shift(); const m = st.media[id]; if (!m) continue; anRunning++;
     m.an = 'run'; m.progress = 0; renderLib(); showAn();
     (async () => {
@@ -5689,7 +5813,7 @@ async function build(variant) {
     const avoid = recentRecipes(); if (variant && prev && prev.recipe) avoid.push(prev.recipe.id);
     const r = st.musicRange;
     const D = st.music.duration;
-    const opts = { platform: st.settings.platform, duration: st.settings.duration, seed: st.seed, prompt: st.prompt, genre: st.genre, recipe: st.recipe, avoidRecipes: avoid, mixRecipes: st.mixRecipes,
+    const opts = { platform: st.settings.platform, duration: st.settings.duration, seed: st.seed, prompt: st.prompt, genre: st.genre, recipe: st.recipe, recipes: st.recipes, avoidRecipes: avoid, mixRecipes: st.mixRecipes,
       fit: st.settings.fit, origAudio: st.settings.origAudio, sfx: st.settings.sfx, musicFile: 'music', theme: 'auto',
       window: r ? { start: r.a, end: Math.min(D, r.b), fadeIn: r.a > 0.05 ? 0.04 : 0, fadeOut: r.b < D - 0.2 ? Math.min(1.5, (r.b - r.a) * 0.08) : 0 } : undefined };
     if (prev) pushUndo();
@@ -6297,7 +6421,7 @@ async function doExport(W, H, fps, q) {
     if (window.HVN) { try { const r = await HVN.save(fname, await blob.arrayBuffer()); saved = 'ok'; where = 'Đã lưu vào ' + (r.split(/[\\/]/).slice(-2, -1)[0] || 'thư mục'); st._lastPath = r; } catch (e) { saved = ''; } }
     if (dir) { try { const fh = await dir.getFileHandle(fname, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); saved = 'ok'; where = 'Đã lưu vào thư mục ' + dir.name; } catch (e) { saved = ''; } }
     if (!saved && !isIOS()) { const a = document.createElement('a'); a.href = url; a.setAttribute('download', fname); document.body.append(a); a.click(); a.remove(); saved = 'ok'; where = 'Đã lưu vào Tải xuống'; }
-    try { await DB.set('lastExport', { blob, name: fname, where, at: Date.now() }); } catch (_) {}
+    if (!isMobile()) { try { await DB.set('lastExport', { blob, name: fname, where, at: Date.now() }); } catch (_) {} } // điện thoại: không nhân đôi file lớn vào bộ nhớ (dễ bị hệ điều hành đóng trang)
     showDone(blob, fname, where, isMobile() ? Object.assign({}, EXP.audio) : null);
   } catch (e) { console.error(e); box.innerHTML = ''; box.append(el('h3', {}, 'Không xuất được', el('span', { onclick: () => modal(null) }, '✕')), el('div', { class: 'meta' }, e.message)); }
   finally { EXP_ACTIVE = false; gl.width = ow; gl.height = oh; layout(); PLAY.refresh(); document.removeEventListener('visibilitychange', onVis); try { lock && lock.release(); } catch (_) {} }
@@ -6317,7 +6441,7 @@ async function saveProject() {
     for (const id of st.files) { const m = st.media[id]; if (!m.saved) { await DB.set('f_' + id, m.file); m.saved = true; } }
     if (st.musicFile && !st.musicFile._saved) { await DB.set('music', st.musicFile); st.musicFile._saved = true; }
     const media = st.files.map((id) => { const m = st.media[id]; return { id, name: m.name, size: m.size, kind: m.kind, w: m.w, h: m.h, duration: m.duration, shots: m.shots, status: m.status === 'done' ? 'done' : 'wait', analyzed: m.analyzed !== false, off: m.off }; });
-    await DB.set('project', { v: 2, sid: st.sid || null, mode: st.mode, fxLock: st.fxLock, fxAll: st.fxAll, oneImage: st.oneImage, lutPick: st.lutPick, transAll: st.transAll, name: $('#projName').value, files: st.files, media, music: st.music, musicName: st.musicName, musicRange: st.musicRange, plan: st.plan, settings: st.settings, prompt: st.prompt, genre: st.genre, recipe: st.recipe, mixRecipes: st.mixRecipes, seed: st.seed, savedAt: Date.now() });
+    await DB.set('project', { v: 2, sid: st.sid || null, mode: st.mode, fxLock: st.fxLock, fxAll: st.fxAll, oneImage: st.oneImage, lutPick: st.lutPick, transAll: st.transAll, name: $('#projName').value, files: st.files, media, music: st.music, musicName: st.musicName, musicRange: st.musicRange, plan: st.plan, settings: st.settings, prompt: st.prompt, genre: st.genre, recipe: st.recipe, recipes: st.recipes, mixRecipes: st.mixRecipes, seed: st.seed, savedAt: Date.now() });
   } catch (e) { console.warn('save', e); }
 }
 async function restoreProject() {
@@ -6339,14 +6463,14 @@ async function loadProject(pj) {
     st.files.push(m.id);
   }
   st.sid = pj.sid || null; st._dirtySess = false;
-  Object.assign(st, { prompt: pj.prompt || '', genre: pj.genre || 'auto', recipe: pj.recipe || 'auto', mixRecipes: pj.mixRecipes !== false, seed: pj.seed || 1 });
+  Object.assign(st, { prompt: pj.prompt || '', genre: pj.genre || 'auto', recipe: pj.recipe || 'auto', recipes: Array.isArray(pj.recipes) ? pj.recipes : [], mixRecipes: pj.mixRecipes !== false, seed: pj.seed || 1 });
   Object.assign(st.settings, pj.settings || {});
   Object.assign(st, { fxLock: pj.fxLock || {}, fxAll: pj.fxAll || null, oneImage: pj.oneImage || null, lutPick: pj.lutPick || null, transAll: pj.transAll || null, mode: pj.mode || 'auto' });
   if (pj.music && pj.music.silent) st.music = pj.music;
   if ((pj.v || 1) < 2) { st.settings.sfx = false; if (pj.plan) { pj.plan.sfx = []; pj.plan.settings.sfx = false; } } // bản cũ: bỏ tiếng chuyển cảnh
   if (pj.plan) pj.plan.sfx = (pj.plan.sfx || []).filter((e) => !['whoosh', 'swipe', 'shutter', 'glitch', 'shimmer', 'pop'].includes(e.type) || pj.plan.settings.sfx);
   syncPicks(); applyModeUi();
-  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; if (st.settings.platform === 'custom' && !$('#selPlatform option[value=custom]')) $('#selPlatform').append(el('option', { value: 'custom' }, 'Tùy chỉnh')); $('#selPlatform').value = st.settings.platform; setDurOption(st.settings.duration);
+  $('#projName').value = pj.name || 'Dự án'; $('#prompt').value = st.prompt; $('#selRecipe').value = st.recipe; $('#selGenre').value = st.genre; if (st.settings.platform === 'custom' && !$('#selPlatform option[value=custom]')) $('#selPlatform').append(el('option', { value: 'custom' }, 'Tùy chỉnh')); $('#selPlatform').value = st.settings.platform; setDurOption(st.settings.duration); syncPicks();
   PLAY.setMedia(st.media); rebuildShots(); renderLib(); probePump();
   const mf = await DB.get('music');
   if (mf) {
@@ -6413,6 +6537,12 @@ function guardUnsaved(go) {
       el('button', { class: 'btn', onclick: () => { modal(null); go(); } }, 'Không lưu'),
       el('button', { class: 'btn', onclick: () => modal(null) }, 'Hủy'))));
 }
+// Nếu trình duyệt điện thoại đóng/tải lại trang (hết bộ nhớ sau khi xuất, hoặc quay lại từ Ảnh/Chia sẻ) thì mở lại đúng dự án, không hỏi
+(function keepAlive() {
+  const keep = () => { try { if (hasWork()) sessionStorage.setItem('hvAutoOpen', '1'); } catch (_) {} };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !EXP_ACTIVE) { keep(); clearTimeout(saveT); try { saveProject(); } catch (_) {} } });
+  window.addEventListener('pagehide', keep);
+})();
 async function startNewSession() { togglePlay(false); await clearSaved(); location.reload(); }
 function newProject() { if (isMobile()) sessionsDialog(); else guardUnsaved(startNewSession); } // điện thoại: mở bảng phiên (lưu / mở / tạo mới)
 async function sessionsDialog() {
